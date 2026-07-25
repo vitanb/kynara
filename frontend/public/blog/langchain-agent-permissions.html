@@ -10,20 +10,20 @@
 <meta name="author" content="Kynara" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Adding Permissions to LangChain Agents: A Practical Guide", "description": "LangChain makes tool-calling effortless, but adding permissions is on you. A practical guide to gating LangChain agent tools with allow/deny/require_approval checks, with code, plus LangGraph, AutoGen, and CrewAI.", "datePublished": "2026-06-05", "dateModified": "2026-06-05", "author": {"@type": "Organization", "name": "Kynara", "url": "https://kynaraai.com"}, "publisher": {"@type": "Organization", "name": "Kynara", "logo": {"@type": "ImageObject", "url": "https://kynaraai.com/logo-192.png"}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://kynaraai.com/blog/langchain-agent-permissions"}, "image": "https://kynaraai.com/logo-192.png"}</script>
 <style>
-:root{--bg:#0B0E14;--surface:#0F131B;--surface2:#151A24;--border:rgba(148,163,184,0.12);--accent:#3B82F6;--accent2:#93C5FD;--text:#CBD5E1;--muted:#64748B;--strong:#F1F5F9;--font:'Inter',system-ui,sans-serif;}
+:root{--bg:#F7F7FB;--surface:#FFFFFF;--surface2:#F3F1FC;--border:#ECECF3;--accent:#6D5EF6;--accent2:#5A4FD1;--text:#3A3F4C;--muted:#71778A;--strong:#1B1D28;--font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.75;}
 a{color:var(--accent2);text-decoration:none;} a:hover{text-decoration:underline;}
-nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;border-bottom:1px solid var(--border);background:rgba(11,14,20,0.9);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.9);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff;}
 .gem{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
 .nav-links{display:flex;align-items:center;gap:22px;font-size:13px;color:var(--muted);}
 .nav-links a:hover{color:#fff;text-decoration:none;}
 .btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;background:var(--accent);color:#fff;}
-.btn:hover{background:#2563EB;text-decoration:none;}
+.btn:hover{background:#5A4FD1;text-decoration:none;}
 article,.wrap{max-width:740px;margin:0 auto;padding:48px 24px 64px;}
 .bc{font-size:13px;color:var(--muted);margin-bottom:22px;}
 h1{font-size:clamp(30px,4.5vw,44px);font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1.15;margin-bottom:14px;}
@@ -47,7 +47,8 @@ pre code{background:none;padding:0;color:inherit;}
 .post-card p{color:var(--muted);font-size:15px;margin:0;}
 footer{max-width:740px;margin:0 auto;padding:24px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
 footer a{color:var(--muted);} footer a:hover{color:#fff;}
-</style></head><body>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="clarity-skin">body{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;}h1,h2,h3,h4,h5,h6{color:var(--strong,#1B1D28);}.logo,.brand,.wordmark{color:var(--strong,#1B1D28);}th{color:var(--strong,#1B1D28);}.nav-links a:hover,.btn-ghost:hover{color:#5A4FD1;}pre{background:#0B0E14;color:#E2E8F0;border-color:#E6E6EF;}</style>
+</head><body>
 <nav><a class="logo" href="/"><span class="gem">K</span> Kynara</a>
 <div class="nav-links"><a href="/docs.html">Docs</a><a href="/compare/">Compare</a><a href="/blog/">Blog</a><a href="https://kynaraai.com" class="btn">Book a demo</a></div></nav>
 <article>

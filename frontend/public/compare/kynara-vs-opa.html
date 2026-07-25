@@ -13,26 +13,26 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Kynara built on OPA?", "acceptedAnswer": {"@type": "Answer", "text": "Kynara uses the same evaluate-policy-against-context pattern OPA popularized, but adds the full control plane around it \u2014 identities, non-escalation, approvals, MCP enforcement, and a tamper-evident audit chain."}}, {"@type": "Question", "name": "Can I use both OPA and Kynara?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A common pattern is OPA for application/service authorization and Kynara as the runtime control plane for AI agents."}}, {"@type": "Question", "name": "Does Kynara require writing Rego?", "acceptedAnswer": {"@type": "Answer", "text": "No. Policies are configured through Kynara's policy model and editor; you don't need to learn a policy language to get started."}}]}</script>
 <style>
-:root{--bg:#0B0E14;--surface:#0F131B;--surface2:#151A24;--border:rgba(148,163,184,0.12);--accent:#3B82F6;--accent2:#93C5FD;--text:#CBD5E1;--muted:#64748B;--strong:#F1F5F9;--ok:#34D399;--warn:#FBBF24;--no:#64748B;--font:'Inter',system-ui,sans-serif;}
+:root{--bg:#F7F7FB;--surface:#FFFFFF;--surface2:#F3F1FC;--border:#ECECF3;--accent:#6D5EF6;--accent2:#5A4FD1;--text:#3A3F4C;--muted:#71778A;--strong:#1B1D28;--ok:#34D399;--warn:#FBBF24;--no:#71778A;--font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.7;}
 a{color:var(--accent2);text-decoration:none;} a:hover{text-decoration:underline;}
-nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;border-bottom:1px solid var(--border);background:rgba(11,14,20,0.9);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.9);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff;font-size:15px;}
 .gem{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
 .nav-links{display:flex;align-items:center;gap:24px;font-size:13px;color:var(--muted);}
 .nav-links a:hover{color:#fff;text-decoration:none;}
 .btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;border:none;display:inline-flex;align-items:center;gap:6px;}
-.btn-primary{background:var(--accent);color:#fff;} .btn-primary:hover{background:#2563EB;text-decoration:none;}
+.btn-primary{background:var(--accent);color:#fff;} .btn-primary:hover{background:#5A4FD1;text-decoration:none;}
 .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);} .btn-ghost:hover{color:#fff;text-decoration:none;}
 .hero{max-width:980px;margin:0 auto;padding:72px 40px 36px;}
 .bc{font-size:12px;color:var(--muted);margin-bottom:18px;}
 .bc a{color:var(--muted);}
 h1{font-size:clamp(30px,4.2vw,46px);font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1.12;margin-bottom:18px;}
-h1 span{background:linear-gradient(135deg,#3B82F6,#93C5FD);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+h1 span{background:linear-gradient(135deg,#6D5EF6,#5A4FD1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
 .sub{font-size:18px;color:var(--muted);max-width:680px;margin-bottom:18px;}
 .tldr{max-width:980px;margin:0 auto;padding:0 40px 8px;}
 .tldr-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:18px 22px;color:var(--text);font-size:15px;}
@@ -57,6 +57,7 @@ footer a{color:var(--muted);} footer a:hover{color:#fff;}
 .related{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
 .related a{font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--accent2);}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="clarity-skin">body{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;}h1,h2,h3,h4,h5,h6{color:var(--strong,#1B1D28);}.logo,.brand,.wordmark{color:var(--strong,#1B1D28);}th{color:var(--strong,#1B1D28);}.nav-links a:hover,.btn-ghost:hover{color:#5A4FD1;}pre{background:#0B0E14;color:#E2E8F0;border-color:#E6E6EF;}</style>
 </head>
 <body>
 <nav>
