@@ -1223,7 +1223,7 @@ function ProfileTab() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {THEMES.map(t => {
             const active = theme === t.id;
-            const isLight = t.id === "mercury-light";
+            const isLight = t.id === "clarity";
             const cardBorder = isLight ? "1px solid #E3E9F1" : "1px solid rgba(255,255,255,0.08)";
             const labelColor = isLight ? "#0F172A" : "#E8EDF5";
             const swatchBorder = isLight ? "1px solid #DADCE0" : "1px solid rgba(255,255,255,0.15)";

@@ -19,16 +19,16 @@ export default {
           900: "#0F131B",   // sidebar / elevated rail
           950: "#0B0E14",   // page background
         },
-        // ── Brand accent — Mercury blue ───────────────────────────────────────
+        // ── Brand accent — Clarity soft purple (Figma-inspired) ───────────────
         accent: {
-          50:  "#EFF6FF",
-          100: "#DBEAFE",
-          300: "#93C5FD",
-          400: "#60A5FA",   // accent text / links on dark
-          500: "#3B82F6",   // primary interactive (dark)
-          600: "#2563EB",   // primary resting (light) / button
-          700: "#1D4ED8",   // hover
-          800: "#1E40AF",
+          50:  "#F3F1FC",
+          100: "#EEEBFE",
+          300: "#C4BBFB",
+          400: "#9B8CFF",   // accent text / links on dark
+          500: "#6D5EF6",   // primary interactive
+          600: "#5A4FD1",   // primary resting / button
+          700: "#4A3FCB",   // hover
+          800: "#3C34A3",
         },
         // Secondary data accent — cyan/teal for charts / live indicators
         teal: {
@@ -44,16 +44,16 @@ export default {
         danger: { 300: "#FDA4AF", 400: "#F43F5E", 500: "#E11D48", 700: "#BE123C" },
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui"],
+        sans: ["Plus Jakarta Sans", "Inter", "ui-sans-serif", "system-ui"],
         mono: ["ui-monospace", "Menlo", "monospace"],
       },
       boxShadow: {
-        "card":        "0 1px 2px rgba(2,6,23,0.20), 0 1px 3px rgba(2,6,23,0.16)",
-        "card-hover":  "0 6px 24px rgba(2,6,23,0.28), 0 1px 3px rgba(2,6,23,0.20)",
-        "glow-accent": "0 0 0 3px rgba(59,130,246,0.22)",
-        "glow-sm":     "0 0 12px rgba(59,130,246,0.18)",
-        "btn":         "0 1px 2px rgba(2,6,23,0.30)",
-        "btn-hover":   "0 4px 14px rgba(37,99,235,0.35)",
+        "card":        "0 1px 2px rgba(30,30,60,0.04), 0 2px 8px rgba(30,30,60,0.04)",
+        "card-hover":  "0 10px 30px rgba(80,70,180,0.12), 0 2px 6px rgba(30,30,60,0.05)",
+        "glow-accent": "0 0 0 3px rgba(109,94,246,0.20)",
+        "glow-sm":     "0 0 12px rgba(109,94,246,0.16)",
+        "btn":         "0 1px 2px rgba(30,30,60,0.10)",
+        "btn-hover":   "0 8px 18px rgba(109,94,246,0.28)",
       },
     },
   },

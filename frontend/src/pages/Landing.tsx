@@ -162,7 +162,7 @@ export default function LandingPage() {
           </div>
           <div className="flex items-center gap-3">
             <Link to="/login" className="text-sm text-ink-300 hover:text-ink-50 transition-colors hidden sm:block">Sign in</Link>
-            <button onClick={openContact} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-50 px-4 py-2 rounded-lg transition-all hover:opacity-90" style={{ background: "var(--s0-accent)", boxShadow: "0 1px 2px rgba(2,6,23,0.3)" }}>
+            <button onClick={openContact} className="inline-flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-2 rounded-lg transition-all hover:opacity-90" style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
               Book a demo
             </button>
           </div>
@@ -189,7 +189,7 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-            <button onClick={openContact} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-ink-50 transition-all hover:opacity-90" style={{ background: "var(--s0-accent)", boxShadow: "0 1px 2px rgba(2,6,23,0.3)" }}>
+            <button onClick={openContact} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90" style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
               Book a demo <ArrowRight className="w-4 h-4" />
             </button>
             <Link to="/signup" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-medium text-ink-300 hover:text-ink-50 transition-all" style={{ background: "rgba(148,163,184,0.05)", border: "1px solid rgba(148,163,184,0.1)" }}>
@@ -251,7 +251,7 @@ export default function LandingPage() {
 
         {/* Terminal mockup */}
         <section className="max-w-5xl mx-auto px-6 pb-24">
-          <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(148,163,184,0.08)", boxShadow: "0 8px 24px rgba(2,6,23,0.4)" }}>
+          <div data-theme="mercury" className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(148,163,184,0.12)", boxShadow: "0 12px 40px rgba(80,70,180,0.18)" }}>
             <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#0D1117", borderBottom: "1px solid rgba(148,163,184,0.06)" }}>
               <div className="w-3 h-3 rounded-full" style={{ background: "#FF5F57" }} />
               <div className="w-3 h-3 rounded-full" style={{ background: "#FEBC2E" }} />
@@ -430,7 +430,7 @@ export default function LandingPage() {
                 Book a 30-minute call to see Kynara in action.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-                <button onClick={openContact} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-ink-50 hover:opacity-90 transition-all" style={{ background: "var(--s0-accent)", boxShadow: "0 1px 2px rgba(2,6,23,0.3)" }}>
+                <button onClick={openContact} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-all" style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
                   Book a demo <ArrowRight className="w-4 h-4" />
                 </button>
                 <Link to="/signup" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-medium text-ink-300 hover:text-ink-50 transition-all" style={{ background: "rgba(148,163,184,0.05)", border: "1px solid rgba(148,163,184,0.1)" }}>
@@ -489,7 +489,7 @@ export default function LandingPage() {
                 </div>
                 <div className="text-xl font-bold text-ink-50 mb-2">We'll be in touch</div>
                 <p className="text-sm text-ink-300 mb-6">Expect a reply within one business day.</p>
-                <button onClick={() => setContactOpen(false)} className="text-sm font-medium px-5 py-2.5 rounded-lg text-ink-50" style={{ background: "var(--s0-accent)" }}>Close</button>
+                <button onClick={() => setContactOpen(false)} className="text-sm font-medium px-5 py-2.5 rounded-lg text-white" style={{ background: "var(--s0-accent)" }}>Close</button>
               </div>
             ) : (
               <>
@@ -527,8 +527,8 @@ export default function LandingPage() {
                   </div>
                   {contactState === "error" && <p className="text-xs text-red-400">Something went wrong. Please try again.</p>}
                   <button type="submit" disabled={contactState === "sending"}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-ink-50 transition-opacity disabled:opacity-60"
-                    style={{ background: "var(--s0-accent)", boxShadow: "0 1px 2px rgba(2,6,23,0.3)" }}>
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-60"
+                    style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
                     <Send className="w-3.5 h-3.5" />
                     {contactState === "sending" ? "Sending…" : "Request demo"}
                   </button>
