@@ -9,7 +9,6 @@ import {
   Bot, CheckCircle2, XCircle, AlertTriangle, TrendingUp,
   ArrowRight, ShieldCheck, FileText, Plus, Zap, Download, BarChart2,
 } from "lucide-react";
-import PageHeader from "@/components/layout/PageHeader";
 import { api } from "@/lib/api";
 
 // ── Design tokens ──────────────────────────────────────────────────────────
@@ -279,31 +278,39 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="page-enter">
-      <PageHeader
-        title="Overview"
-        subtitle="Agent activity, authorization decisions, and quota."
-      />
+    <div className="page-enter px-6 pt-5 pb-8">
+      {/* ── Bento command center ──────────────────────────────────────────────
+          A modular grid instead of stacked rows: metric chips, a wide live
+          decision stream, the volume chart, quota, and agent reporting — each
+          sized to its weight. */}
+      <div className="flex items-end justify-between mb-4">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink-50">Control plane</h1>
+          <p className="text-sm text-ink-300 mt-0.5">Live agent authorization, decisions, and quota.</p>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5 pill pill-teal">
+          <span className="size-1.5 rounded-full" style={{ background: C.teal, boxShadow: `0 0 5px ${C.teal}` }} />
+          live
+        </div>
+      </div>
 
-      {/* ── Stat cards ────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 px-6 pt-5 pb-4">
+      {/* ── Metric chips ──────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
         {stats.map((s) => {
           const t = TONE[s.tone];
           return (
             <Link key={s.label} to={s.to}
-              className="stat-card hover:border-accent-600/40 transition-colors group">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="text-[11px] font-medium text-ink-400 mb-2">{s.label}</div>
-                  <div className="text-xl font-bold text-ink-50 tabular-nums tracking-tight">
-                    {s.value}
-                  </div>
-                  <div className={`text-xs font-medium mt-1.5 ${t.text}`}>{s.delta}</div>
+              className="card-hover p-4 group flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-medium text-ink-400 mb-2">{s.label}</div>
+                <div className="text-2xl font-extrabold text-ink-50 tabular-nums tracking-tight">
+                  {s.value}
                 </div>
-                <div className="size-9 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: t.bg, border: `1px solid ${t.border}` }}>
-                  <s.icon className="size-4" style={{ color: t.iconColor }} />
-                </div>
+                <div className={`text-xs font-medium mt-1.5 ${t.text}`}>{s.delta}</div>
+              </div>
+              <div className="size-9 rounded-xl flex items-center justify-center shrink-0"
+                style={{ background: t.bg, border: `1px solid ${t.border}` }}>
+                <s.icon className="size-4" style={{ color: t.iconColor }} />
               </div>
             </Link>
           );
@@ -312,7 +319,7 @@ export default function DashboardPage() {
 
       {/* ── Getting started (empty state) ─────────────────────────────────── */}
       {isNew && (
-        <div className="mx-6 mb-4 rounded-xl p-4"
+        <div className="mb-3 rounded-2xl p-4"
           style={{ background: "var(--s0-accent-subtle)", border: "1px solid var(--s0-accent-ring)" }}>
           <div className="text-sm font-semibold text-ink-50 mb-3">Get started with Kynara</div>
           <div className="grid md:grid-cols-3 gap-3">
@@ -353,7 +360,7 @@ export default function DashboardPage() {
       )}
 
       {/* ── Chart + Quota row ─────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 px-6 pb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
 
         {/* Area chart with 24h / 30d toggle */}
         <div className="lg:col-span-2 card p-4">
@@ -451,7 +458,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Agent decisions report ───────────────────────────────────────── */}
-      <div className="px-6 pb-4">
+      <div className="mb-3">
         <div className="card p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -535,7 +542,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Top agents + Live feed row ────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 px-6 pb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
         {/* Top agents */}
         <div className="lg:col-span-2 card p-4">
