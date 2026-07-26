@@ -1,9 +1,28 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
-import { ArrowRight, Check, X, Send, Copy } from "lucide-react";
+import { ArrowRight, Check, X, Send, Copy, ChevronDown } from "lucide-react";
 
 const GLOSS = { background: "linear-gradient(180deg,#3A3A40 0%,#161619 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.35)" } as const;
+
+const GLASS_MENU = { background: "rgba(255,255,255,0.72)", backdropFilter: "blur(28px) saturate(180%)", WebkitBackdropFilter: "blur(28px) saturate(180%)", border: "1px solid var(--s0-border-card)", boxShadow: "0 20px 50px rgba(15,23,42,0.14)" } as const;
+
+const productMenu = [
+  { label: "Authorization engine", desc: "ABAC decisions on every action", href: "/#capabilities" },
+  { label: "MCP Gateway", desc: "Proxy & govern tool calls", href: "/use-cases/mcp" },
+  { label: "Approvals & audit", desc: "Human-in-the-loop + hash-chained log", href: "/security" },
+  { label: "OWASP / MITRE coverage", desc: "Mapped agent security controls", href: "/compliance/owasp-ai-exchange" },
+  { label: "Live demo", desc: "Refund → manager approval", href: "/demo/refund-approval" },
+  { label: "Docs & quickstart", desc: "Integrate in minutes", href: "/quickstart" },
+];
+
+const solutionsMenu = [
+  { label: "Financial services", desc: "Refunds, payouts, trading agents", href: "/solutions/financial-services" },
+  { label: "Healthcare", desc: "PHI-safe agent actions", href: "/solutions/healthcare" },
+  { label: "Security operations", desc: "Agentic SOC guardrails", href: "/solutions/security-operations" },
+  { label: "DevOps & engineering", desc: "Deploy, infra, CI agents", href: "/solutions/devops-engineering" },
+  { label: "Manufacturing", desc: "OT / supply-chain agents", href: "/solutions/manufacturing" },
+];
 
 const stack = ["LangChain", "LangGraph", "CrewAI", "AutoGen", "OpenAI", "Anthropic", "MCP"];
 
@@ -19,6 +38,7 @@ export default function LandingPage() {
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
   const [contactState, setContactState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [menu, setMenu] = useState<null | "product" | "solutions">(null);
 
   function openContact() {
     setContactOpen(true);
@@ -101,8 +121,40 @@ export default function LandingPage() {
             <span className="font-extrabold text-ink-50 text-lg tracking-tight">Kynara</span>
           </div>
           <div className="hidden md:flex items-center gap-7">
-            <a href="#capabilities" className={navLink}>Product</a>
-            <a href="/solutions/financial-services" className={navLink}>Solutions</a>
+            <div className="relative" onMouseEnter={() => setMenu("product")} onMouseLeave={() => setMenu(null)}>
+              <button className={navLink + " inline-flex items-center gap-1"}>
+                Product <ChevronDown className="w-3.5 h-3.5" style={{ transform: menu === "product" ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
+              </button>
+              {menu === "product" && (
+                <div className="absolute left-0 top-full pt-3 z-50">
+                  <div className="w-72 rounded-2xl p-2" style={GLASS_MENU}>
+                    {productMenu.map((m) => (
+                      <a key={m.label} href={m.href} className="block px-3 py-2.5 rounded-xl hover:bg-black/[0.04] transition-colors">
+                        <div className="text-sm font-semibold text-ink-50">{m.label}</div>
+                        <div className="text-xs text-ink-400 mt-0.5">{m.desc}</div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="relative" onMouseEnter={() => setMenu("solutions")} onMouseLeave={() => setMenu(null)}>
+              <button className={navLink + " inline-flex items-center gap-1"}>
+                Solutions <ChevronDown className="w-3.5 h-3.5" style={{ transform: menu === "solutions" ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
+              </button>
+              {menu === "solutions" && (
+                <div className="absolute left-0 top-full pt-3 z-50">
+                  <div className="w-72 rounded-2xl p-2" style={GLASS_MENU}>
+                    {solutionsMenu.map((m) => (
+                      <a key={m.label} href={m.href} className="block px-3 py-2.5 rounded-xl hover:bg-black/[0.04] transition-colors">
+                        <div className="text-sm font-semibold text-ink-50">{m.label}</div>
+                        <div className="text-xs text-ink-400 mt-0.5">{m.desc}</div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <a href="/design-partners" className={navLink}>Design partners</a>
             <Link to="/docs" className={navLink}>Docs</Link>
             <a href="/security" className={navLink}>Security</a>
