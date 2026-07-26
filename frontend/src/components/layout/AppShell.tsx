@@ -488,8 +488,8 @@ export default function AppShell() {
 
         {/* Desktop command bar */}
         <header
-          className="hidden lg:flex items-center gap-4 px-6 h-14 shrink-0"
-          style={{ background: "var(--s0-page)", borderBottom: "1px solid var(--s0-border)" }}
+          className="cmdbar hidden lg:flex items-center gap-4 px-6 h-14 shrink-0"
+          style={{ background: "rgba(255,255,255,0.5)", borderBottom: "1px solid var(--s0-border)" }}
         >
           <div className="text-sm font-semibold text-ink-100 shrink-0 min-w-[120px]">{currentLabel}</div>
           <button type="button" onClick={openPalette}
@@ -520,7 +520,7 @@ export default function AppShell() {
           style={{ background: "rgba(27,29,40,0.4)", backdropFilter: "blur(3px)" }}
           onClick={() => setPaletteOpen(false)}>
           <div className="w-full max-w-lg rounded-2xl overflow-hidden"
-            style={{ background: "var(--s0-card)", border: "1px solid var(--s0-border-card)", boxShadow: "var(--s0-shadow-hover)" }}
+            style={{ background: "rgba(255,255,255,0.72)", border: "1px solid var(--s0-border-card)", boxShadow: "var(--s0-shadow-hover)", backdropFilter: "blur(28px) saturate(180%)", WebkitBackdropFilter: "blur(28px) saturate(180%)" }}
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: "1px solid var(--s0-border)" }}>
               <Search className="w-4 h-4 shrink-0" style={{ color: "var(--s0-text-faint)" }} />

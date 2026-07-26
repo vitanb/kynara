@@ -269,7 +269,7 @@ export default function LandingPage() {
       {/* ── Contact modal ───────────────────────────────────────────────────── */}
       {contactOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(3px)" }} onClick={() => setContactOpen(false)}>
-          <div className="w-full max-w-md rounded-2xl p-7 relative" style={{ background: "var(--s0-card)", border: "1px solid var(--s0-border-card)", boxShadow: "var(--s0-shadow-hover)" }} onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-2xl p-7 relative" style={{ background: "rgba(255,255,255,0.72)", border: "1px solid var(--s0-border-card)", boxShadow: "var(--s0-shadow-hover)", backdropFilter: "blur(28px) saturate(180%)", WebkitBackdropFilter: "blur(28px) saturate(180%)" }} onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setContactOpen(false)} className="absolute top-4 right-4 text-ink-400 hover:text-ink-100 transition-colors"><X className="w-5 h-5" /></button>
             {contactState === "sent" ? (
               <div className="text-center py-6">
