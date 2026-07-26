@@ -130,6 +130,13 @@
 
   .divider { border-top: 1px solid var(--s0-border); }
 
+  /* ── Slim icon rail (desktop) — expands on hover ─────── */
+  .rail-desktop { width: 74px; transition: width 0.18s ease; overflow: hidden; }
+  .rail-desktop:hover { width: 15.5rem; }
+  .rail-desktop .rail-label { transition: opacity 0.14s ease; white-space: nowrap; }
+  .rail-desktop:not(:hover) .rail-label { opacity: 0; pointer-events: none; }
+  .rail-desktop:not(:hover) .rail-hide { opacity: 0; pointer-events: none; }
+
   .text-gradient {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(90deg, var(--s0-accent-text), #38BDF8);
