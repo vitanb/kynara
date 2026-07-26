@@ -19,16 +19,16 @@ export default {
           900: "#0F131B",   // sidebar / elevated rail
           950: "#0B0E14",   // page background
         },
-        // ── Brand accent — Clarity soft purple (Figma-inspired) ───────────────
+        // ── Brand accent — Crisp monochrome (Scalekit-inspired black) ─────────
         accent: {
-          50:  "#F3F1FC",
-          100: "#EEEBFE",
-          300: "#C4BBFB",
-          400: "#9B8CFF",   // accent text / links on dark
-          500: "#6D5EF6",   // primary interactive
-          600: "#5A4FD1",   // primary resting / button
-          700: "#4A3FCB",   // hover
-          800: "#3C34A3",
+          50:  "#F4F4F5",
+          100: "#E4E4E7",
+          300: "#A1A1AA",
+          400: "#52525B",
+          500: "#27272A",   // near-black interactive
+          600: "#18181B",   // primary resting
+          700: "#000000",   // hover
+          800: "#000000",
         },
         // Secondary data accent — cyan/teal for charts / live indicators
         teal: {

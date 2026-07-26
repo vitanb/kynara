@@ -1,37 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
-import {
-  ShieldCheck, GitBranch, Eye, Zap, ArrowRight, Check, X, Send,
-  Lock, LineChart, Network,
-} from "lucide-react";
+import { ArrowRight, Check, X, Send, Copy } from "lucide-react";
 
-const features = [
-  { icon: ShieldCheck, tint: "#6D5EF6", title: "Real-time authorization", desc: "Every tool call is evaluated against your policy tree in <5 ms before the agent acts — allow, deny, or escalate to a human.", span: "lg:col-span-2 lg:row-span-1" },
-  { icon: GitBranch, tint: "#1D9E75", title: "Fine-grained RBAC + ABAC", desc: "Least-privilege scopes by org, role, environment, and argument — with JIT grants for elevation.", span: "" },
-  { icon: Eye, tint: "#B9770B", title: "Tamper-evident audit", desc: "A SHA-256 hash-chained log of every decision, actor, and outcome — replayable and audit-ready.", span: "" },
-  { icon: Network, tint: "#6D5EF6", title: "MCP Gateway", desc: "Front any MCP server and authorize every tool call per agent, with least-privilege discovery — no agent code changes.", span: "lg:col-span-2" },
-  { icon: Zap, tint: "#C4377E", title: "Guardrails & auto-revoke", desc: "Spend limits, rate caps, and behavioral thresholds that revoke a runaway agent automatically.", span: "" },
-  { icon: Lock, tint: "#334155", title: "SSO & agent identity", desc: "SAML 2.0, OIDC, SCIM, and Okta agent-identity sync out of the box.", span: "" },
-  { icon: LineChart, tint: "#5A4FD1", title: "Live observability", desc: "Decision dashboards, per-agent risk scores, and cost attribution.", span: "lg:col-span-2" },
-];
-
-const stats = [
-  { value: "<5ms", label: "Median policy decision" },
-  { value: "99.99%", label: "Uptime SLA" },
-  { value: "10M+", label: "Decisions / month" },
-];
+const GLOSS = { background: "linear-gradient(180deg,#3A3A40 0%,#161619 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.35)" } as const;
 
 const stack = ["LangChain", "LangGraph", "CrewAI", "AutoGen", "OpenAI", "Anthropic", "MCP"];
 
-const steps = [
-  { n: "01", title: "Register agents", desc: "Give each AI agent an identity, supervision mode, and scoped role." },
-  { n: "02", title: "Author policies", desc: "Allow / deny / require-approval on any action, argument, or context." },
-  { n: "03", title: "Enforce & audit", desc: "Every call is checked at the tool boundary and hash-chained for evidence." },
+const security = [
+  { n: "01", title: "Fail-closed by default", desc: "If the control plane is unreachable, agents lose access rather than gaining it." },
+  { n: "02", title: "Non-escalation guarantee", desc: "An agent can never exceed the permissions of the human who dispatched it." },
+  { n: "03", title: "Tamper-evident audit", desc: "SHA-256 hash-chained log of every decision — SOC 2 and EU AI Act ready." },
+  { n: "04", title: "Self-host or cloud", desc: "Source-available (BSL 1.1). Run the full stack in your own VPC or let us host it." },
 ];
 
 export default function LandingPage() {
   const [contactOpen, setContactOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
   const [contactState, setContactState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -40,7 +25,11 @@ export default function LandingPage() {
     setContactState("idle");
     setForm({ name: "", email: "", company: "", message: "" });
   }
-
+  function copyCmd() {
+    navigator.clipboard?.writeText("pip install kynara-sdk");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
   async function submitContact(e: React.FormEvent) {
     e.preventDefault();
     setContactState("sending");
@@ -58,17 +47,61 @@ export default function LandingPage() {
 
   const navLink = "text-sm font-medium text-ink-300 hover:text-ink-50 transition-colors";
 
+  // Reusable decision-card visual
+  const DecisionCard = () => (
+    <div className="card p-5" style={{ boxShadow: "var(--s0-shadow-hover)" }}>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-ink-50">
+          <span className="w-2 h-2 rounded-full bg-black" /> Decision engine
+        </div>
+        <span className="text-[10px] font-mono text-ink-400">hash-chained</span>
+      </div>
+      {[
+        { a: "crm.contacts.read", who: "crm-assistant", v: "allow", c: "#15803D", bg: "#DCFCE7" },
+        { a: "payments.refund.issue", who: "slack-support-agent", v: "require approval", c: "#92400E", bg: "#FEF3C7" },
+        { a: "infra.deploy.prod", who: "ci-agent", v: "deny", c: "#B91C1C", bg: "#FEE2E2" },
+      ].map((r) => (
+        <div key={r.a} className="flex items-center justify-between py-2.5 text-xs" style={{ borderTop: "1px solid var(--s0-border)" }}>
+          <div className="min-w-0">
+            <div className="font-mono text-ink-100 truncate">{r.a}</div>
+            <div className="text-ink-400 text-[10px] mt-0.5">{r.who}</div>
+          </div>
+          <span className="font-bold px-2.5 py-1 rounded-full shrink-0 ml-2" style={{ color: r.c, background: r.bg }}>{r.v}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  // A numbered capability row (Scalekit-style), alternating sides
+  function Capability({ n, kicker, title, body, visual, flip }: {
+    n: string; kicker: string; title: React.ReactNode; body: string; visual: React.ReactNode; flip?: boolean;
+  }) {
+    return (
+      <div className="grid lg:grid-cols-2 gap-12 items-center py-14">
+        <div className={flip ? "lg:order-2" : ""}>
+          <div className="flex items-center gap-3 mb-4">
+            <span className="text-sm font-mono font-bold text-ink-50">{n}</span>
+            <span className="text-xs font-semibold uppercase tracking-widest text-ink-400">{kicker}</span>
+          </div>
+          <h3 className="text-2xl lg:text-3xl font-extrabold text-ink-50 tracking-tight mb-3">{title}</h3>
+          <p className="text-ink-300 leading-relaxed max-w-md">{body}</p>
+        </div>
+        <div className={flip ? "lg:order-1" : ""}>{visual}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen overflow-x-hidden font-sans" style={{ background: "var(--s0-page)", color: "var(--s0-text)" }}>
       {/* ── Nav ─────────────────────────────────────────────────────────────── */}
-      <nav className="sticky top-0 z-40 backdrop-blur-md" style={{ background: "rgba(247,247,251,0.8)", borderBottom: "1px solid var(--s0-border)" }}>
+      <nav className="sticky top-0 z-40 backdrop-blur-md" style={{ background: "rgba(255,255,255,0.85)", borderBottom: "1px solid var(--s0-border)" }}>
         <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-16">
           <div className="flex items-center gap-2.5">
             <img src="/logo.svg" className="w-8 h-8 rounded-lg" alt="Kynara" />
             <span className="font-extrabold text-ink-50 text-lg tracking-tight">Kynara</span>
           </div>
           <div className="hidden md:flex items-center gap-7">
-            <a href="#features" className={navLink}>Features</a>
+            <a href="#capabilities" className={navLink}>Product</a>
             <a href="/solutions/financial-services" className={navLink}>Solutions</a>
             <a href="/design-partners" className={navLink}>Design partners</a>
             <Link to="/docs" className={navLink}>Docs</Link>
@@ -77,155 +110,137 @@ export default function LandingPage() {
           </div>
           <div className="flex items-center gap-3">
             <Link to="/login" className="text-sm font-medium text-ink-300 hover:text-ink-50 transition-colors hidden sm:block">Sign in</Link>
-            <button onClick={openContact}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-2 rounded-xl transition-all hover:opacity-90"
-              style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
+            <button onClick={openContact} className="inline-flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-2 rounded-lg transition-all hover:opacity-95" style={GLOSS}>
               Book a demo
             </button>
           </div>
         </div>
       </nav>
 
-      {/* ── Hero (asymmetric) ───────────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 pt-16 pb-10 lg:pt-24 lg:pb-16 grid lg:grid-cols-2 gap-14 items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6"
-            style={{ background: "var(--s0-accent-subtle)", color: "var(--s0-accent-text)", border: "1px solid var(--s0-accent-ring)" }}>
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "var(--s0-accent)" }} />
-            The permission control plane for AI agents
-          </div>
-          <h1 className="text-5xl lg:text-6xl font-extrabold text-ink-50 leading-[1.05] tracking-tight mb-6">
-            Control what your<br />AI agents are<br />
-            <span style={{ background: "linear-gradient(120deg,#6D5EF6,#9B8CFF)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>allowed to do.</span>
-          </h1>
-          <p className="text-lg text-ink-300 leading-relaxed mb-8 max-w-md">
-            Kynara decides — in real time, before an agent acts — what it can do, on whose behalf, and under what conditions. RBAC + ABAC policies, human approval, and a tamper-evident audit log.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 mb-8">
-            <button onClick={openContact}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90"
-              style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
-              Book a demo <ArrowRight className="w-4 h-4" />
+      {/* ── Hero ────────────────────────────────────────────────────────────── */}
+      <section className="max-w-4xl mx-auto px-6 pt-20 pb-8 lg:pt-28 text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-8" style={{ background: "var(--s0-accent-subtle)", color: "var(--s0-text)", border: "1px solid var(--s0-border-card)" }}>
+          <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
+          Authorization &amp; audit for AI agents
+        </div>
+        <h1 className="text-5xl lg:text-[68px] font-extrabold text-ink-50 leading-[1.02] tracking-tight mb-6">
+          Control what your agents<br />are <span className="italic font-black">allowed to do.</span>
+        </h1>
+        <p className="text-lg lg:text-xl text-ink-300 leading-relaxed max-w-2xl mx-auto mb-8">
+          Kynara decides — in real time, before an agent acts — what it can do, on whose behalf, and under what conditions. RBAC + ABAC policies, human approval, and a tamper-evident audit log.
+        </p>
+
+        {/* CLI snippet */}
+        <div className="max-w-md mx-auto mb-8">
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl font-mono text-sm" style={{ background: "#0B0B0C", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.18)" }}>
+            <span className="text-[#8B949E]">$</span>
+            <span className="flex-1 text-left text-[#E6EDF3]">pip install kynara-sdk</span>
+            <button onClick={copyCmd} className="text-[#8B949E] hover:text-white transition-colors" aria-label="Copy">
+              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
             </button>
-            <Link to="/signup"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold transition-all hover:border-accent-500"
-              style={{ background: "var(--s0-card)", color: "var(--s0-text)", border: "1px solid var(--s0-border-card)" }}>
-              Start free
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-400">
-            {["Fail-closed by default", "Non-escalation guarantee", "SOC 2 · EU AI Act ready"].map((t) => (
-              <span key={t} className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5" style={{ color: "#1D9E75" }} /> {t}</span>
-            ))}
           </div>
         </div>
 
-        {/* Hero visual — a live decision card */}
-        <div className="relative">
-          <div className="absolute -inset-6 rounded-[2rem] opacity-60" style={{ background: "radial-gradient(60% 60% at 70% 20%, rgba(109,94,246,0.18), transparent 70%)" }} />
-          <div className="relative card p-5" style={{ boxShadow: "var(--s0-shadow-hover)" }}>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink-50">
-                <span className="w-2 h-2 rounded-full" style={{ background: "var(--s0-accent)" }} /> Decision engine
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+          <button onClick={openContact} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-95" style={GLOSS}>
+            Book a demo <ArrowRight className="w-4 h-4" />
+          </button>
+          <Link to="/docs" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold transition-all hover:border-black" style={{ background: "#fff", color: "var(--s0-text)", border: "1px solid var(--s0-border-card)" }}>
+            Read the docs
+          </Link>
+        </div>
+
+        <div className="text-xs font-semibold uppercase tracking-widest text-ink-400 mb-3">Works with your agent stack</div>
+        <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
+          {stack.map((s) => <span key={s} className="text-sm font-bold text-ink-300">{s}</span>)}
+        </div>
+      </section>
+
+      {/* ── Numbered capabilities ───────────────────────────────────────────── */}
+      <section id="capabilities" className="max-w-6xl mx-auto px-6 pt-10 divide-y" style={{ borderColor: "var(--s0-border)" } as React.CSSProperties}>
+        <div className="max-w-2xl py-8">
+          <h2 className="text-3xl lg:text-4xl font-extrabold text-ink-50 tracking-tight">
+            One control plane between your agents<br />and <span className="italic">everything they touch.</span>
+          </h2>
+        </div>
+
+        <Capability n="01" kicker="Authorization" flip
+          title={<>Decide every action, <span className="italic">before it runs.</span></>}
+          body="A decision API returns allow, deny, or require_approval for every tool call in under 5 ms — evaluated against RBAC + ABAC policies and runtime context, outside the LLM where a prompt injection can't reach it."
+          visual={<DecisionCard />} />
+
+        <Capability n="02" kicker="Least privilege"
+          title={<>Scoped per call, <span className="italic">not per agent.</span></>}
+          body="Grant the minimum an agent needs — by org, role, environment, and even argument. The non-escalation guarantee means an agent can never exceed the human who dispatched it."
+          visual={
+            <div className="card p-6">
+              <div className="text-xs font-semibold uppercase tracking-widest text-ink-400 mb-3">Granted scopes · slack-support-agent</div>
+              <div className="flex flex-wrap gap-2">
+                {["crm:contacts.read", "slack.message.send", "payments.refund.issue"].map((s) => (
+                  <span key={s} className="font-mono text-xs px-2.5 py-1 rounded-md" style={{ background: "var(--s0-card-elevated)", color: "var(--s0-text)" }}>{s}</span>
+                ))}
               </div>
-              <span className="text-[10px] font-mono text-ink-400">hash-chained</span>
+              <div className="mt-4 pt-4 text-xs text-ink-400" style={{ borderTop: "1px solid var(--s0-border)" }}>
+                Effective set = agent roles ∩ dispatching user roles
+              </div>
             </div>
-            <div className="rounded-xl p-3 mb-3 font-mono text-xs" style={{ background: "var(--s0-card-elevated)" }}>
-              <div className="text-ink-400">POST <span style={{ color: "var(--s0-accent-text)" }}>/decisions/check</span></div>
-              <div className="pl-3 mt-1 text-ink-300">"action": <span style={{ color: "#1D9E75" }}>"payments.refund.issue"</span></div>
-              <div className="pl-3 text-ink-300">"amount_usd": <span style={{ color: "#B9770B" }}>89.00</span></div>
+          } />
+
+        <Capability n="03" kicker="MCP Gateway" flip
+          title={<>Front any MCP server, <span className="italic">no code changes.</span></>}
+          body="Point your agent at the Kynara gateway instead of the raw MCP server. Every tool call is authorized per agent, and agents only see the tools they're allowed to use — least-privilege discovery, built in."
+          visual={
+            <div className="card p-6 font-mono text-xs">
+              <div className="text-ink-400">agent → <span className="text-ink-100">kynara gateway</span> → mcp server</div>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex justify-between"><span className="text-ink-100">list_tools</span><span className="text-emerald-600">3 of 9 visible</span></div>
+                <div className="flex justify-between"><span className="text-ink-100">send_email</span><span style={{ color: "#B91C1C" }}>denied · untrusted input</span></div>
+                <div className="flex justify-between"><span className="text-ink-100">read_ticket</span><span className="text-emerald-600">allowed</span></div>
+              </div>
             </div>
-            {[
-              { a: "crm.contacts.read", who: "crm-assistant", v: "allow", c: "#1D9E75", bg: "rgba(29,158,117,0.12)" },
-              { a: "payments.refund.issue", who: "slack-support-agent", v: "require approval", c: "#5A4FD1", bg: "var(--s0-accent-subtle)" },
-              { a: "infra.deploy.prod", who: "ci-agent", v: "deny", c: "#C4377E", bg: "rgba(196,55,126,0.12)" },
-            ].map((r) => (
-              <div key={r.a} className="flex items-center justify-between py-2.5 text-xs" style={{ borderTop: "1px solid var(--s0-border)" }}>
-                <div className="min-w-0">
-                  <div className="font-mono text-ink-100 truncate">{r.a}</div>
-                  <div className="text-ink-400 text-[10px] mt-0.5">{r.who}</div>
+          } />
+
+        <Capability n="04" kicker="Audit"
+          title={<>Prove every action, <span className="italic">to any auditor.</span></>}
+          body="Every decision — allow, deny, or require_approval — is appended to a SHA-256 hash-chained, append-only log. Alter one entry and the chain breaks. Queryable, exportable, and mapped to SOC 2 and EU AI Act Article 12."
+          visual={
+            <div className="card p-6 font-mono text-xs space-y-2">
+              {["decision.recorded · require_approval", "approval.approved · by manager", "payments.refund.issue · executed"].map((l, i) => (
+                <div key={l} className="flex items-center gap-2">
+                  <span className="text-ink-400">0x{(9138 + i * 771).toString(16)}</span>
+                  <span className="text-ink-100 truncate">{l}</span>
                 </div>
-                <span className="font-bold px-2.5 py-1 rounded-full shrink-0 ml-2" style={{ color: r.c, background: r.bg }}>{r.v}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+              <div className="pt-2 text-emerald-600" style={{ borderTop: "1px solid var(--s0-border)" }}>✓ chain intact</div>
+            </div>
+          } />
       </section>
 
-      {/* ── Stack strip ─────────────────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 pb-14">
-        <div className="text-center text-xs font-semibold uppercase tracking-widest text-ink-400 mb-4">Works with your agent stack</div>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          {stack.map((s) => (
-            <span key={s} className="text-sm font-bold text-ink-300">{s}</span>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Bento features ──────────────────────────────────────────────────── */}
-      <section id="features" className="max-w-6xl mx-auto px-6 py-16">
-        <div className="max-w-2xl mb-10">
-          <h2 className="text-3xl lg:text-4xl font-extrabold text-ink-50 tracking-tight mb-3">Everything a control plane needs</h2>
-          <p className="text-ink-300">Identity tells you who an agent is. Kynara decides what it's allowed to do — and proves it.</p>
-        </div>
-        <div className="grid lg:grid-cols-3 gap-4 auto-rows-fr">
-          {features.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div key={f.title} className={`card-hover p-6 ${f.span}`}>
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                  style={{ background: `${f.tint}1a`, border: `1px solid ${f.tint}33` }}>
-                  <Icon className="w-5 h-5" style={{ color: f.tint }} />
-                </div>
-                <h3 className="text-ink-50 font-bold text-base mb-1.5">{f.title}</h3>
-                <p className="text-sm text-ink-300 leading-relaxed">{f.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── How it works ────────────────────────────────────────────────────── */}
+      {/* ── Security ────────────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="rounded-3xl p-8 lg:p-12" style={{ background: "var(--s0-card)", border: "1px solid var(--s0-border-card)" }}>
-          <h2 className="text-3xl font-extrabold text-ink-50 tracking-tight mb-2">Up and running in an hour</h2>
-          <p className="text-ink-300 mb-10">Drop-in via SDK or the MCP Gateway — no changes to your agents.</p>
-          <div className="grid md:grid-cols-3 gap-8">
-            {steps.map((s, i) => (
-              <div key={s.n} className="relative">
-                <div className="text-4xl font-extrabold mb-3" style={{ color: "var(--s0-accent-ring)" }}>{s.n}</div>
-                <h3 className="text-ink-50 font-bold mb-1.5">{s.title}</h3>
-                <p className="text-sm text-ink-300 leading-relaxed">{s.desc}</p>
-                {i < steps.length - 1 && <ArrowRight className="hidden md:block absolute top-4 -right-4 w-5 h-5 text-ink-400" />}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Stats ───────────────────────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-10">
-        <div className="grid grid-cols-3 gap-4">
-          {stats.map((s) => (
-            <div key={s.label} className="text-center card p-6">
-              <div className="text-3xl lg:text-4xl font-extrabold text-ink-50 tracking-tight" style={{ background: "linear-gradient(120deg,#6D5EF6,#9B8CFF)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>{s.value}</div>
-              <div className="text-xs text-ink-400 mt-2">{s.label}</div>
+        <h2 className="text-3xl lg:text-4xl font-extrabold text-ink-50 tracking-tight mb-2">Built for production.</h2>
+        <p className="text-ink-300 mb-10">Enterprise-grade from day one — every layer covered.</p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {security.map((s) => (
+            <div key={s.n} className="card p-6">
+              <div className="text-sm font-mono font-bold text-ink-400 mb-3">{s.n}</div>
+              <h3 className="text-ink-50 font-bold mb-1.5">{s.title}</h3>
+              <p className="text-sm text-ink-300 leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* ── CTA ─────────────────────────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="rounded-3xl px-8 py-14 lg:px-16 text-center relative overflow-hidden"
-          style={{ background: "linear-gradient(135deg,#5A4FD1,#8B6DFF)" }}>
-          <h2 className="text-3xl lg:text-4xl font-extrabold text-white mb-3 tracking-tight">Ready to govern your AI agents?</h2>
-          <p className="text-white/80 mb-8 max-w-md mx-auto">We're onboarding design partners running agents in production. Book a 30-minute call.</p>
+      <section className="max-w-6xl mx-auto px-6 pb-20">
+        <div className="rounded-3xl px-8 py-16 lg:px-16 text-center" style={{ background: "linear-gradient(180deg,#1A1A1E 0%,#000000 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)" }}>
+          <h2 className="text-3xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">Start governing your agents.</h2>
+          <p className="text-white/60 mb-8 max-w-md mx-auto">Onboarding design partners running agents in production. Book a 30-minute call.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button onClick={openContact} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold bg-white transition-all hover:opacity-90" style={{ color: "#5A4FD1" }}>
+            <button onClick={openContact} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold bg-white transition-all hover:opacity-90" style={{ color: "#0A0A0A" }}>
               Book a demo <ArrowRight className="w-4 h-4" />
             </button>
-            <a href="/design-partners" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white transition-all" style={{ background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.25)" }}>
+            <a href="/design-partners" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white transition-all" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)" }}>
               Become a design partner
             </a>
           </div>
@@ -241,29 +256,29 @@ export default function LandingPage() {
             <span>© {new Date().getFullYear()}</span>
           </div>
           <div className="flex items-center gap-5">
-            <a href="#features" className="hover:text-ink-200 transition-colors">Features</a>
-            <a href="/design-partners" className="hover:text-ink-200 transition-colors">Design partners</a>
-            <Link to="/docs" className="hover:text-ink-200 transition-colors">Docs</Link>
-            <a href="/security" className="hover:text-ink-200 transition-colors">Security</a>
-            <a href="/compare/" className="hover:text-ink-200 transition-colors">Compare</a>
-            <Link to="/login" className="hover:text-ink-200 transition-colors">Sign in</Link>
+            <a href="#capabilities" className="hover:text-ink-100 transition-colors">Product</a>
+            <a href="/design-partners" className="hover:text-ink-100 transition-colors">Design partners</a>
+            <Link to="/docs" className="hover:text-ink-100 transition-colors">Docs</Link>
+            <a href="/security" className="hover:text-ink-100 transition-colors">Security</a>
+            <a href="/compare/" className="hover:text-ink-100 transition-colors">Compare</a>
+            <Link to="/login" className="hover:text-ink-100 transition-colors">Sign in</Link>
           </div>
         </div>
       </footer>
 
       {/* ── Contact modal ───────────────────────────────────────────────────── */}
       {contactOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(27,29,40,0.45)", backdropFilter: "blur(3px)" }} onClick={() => setContactOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(3px)" }} onClick={() => setContactOpen(false)}>
           <div className="w-full max-w-md rounded-2xl p-7 relative" style={{ background: "var(--s0-card)", border: "1px solid var(--s0-border-card)", boxShadow: "var(--s0-shadow-hover)" }} onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setContactOpen(false)} className="absolute top-4 right-4 text-ink-400 hover:text-ink-100 transition-colors"><X className="w-5 h-5" /></button>
             {contactState === "sent" ? (
               <div className="text-center py-6">
-                <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center mb-4" style={{ background: "rgba(29,158,117,0.14)" }}>
-                  <Check className="w-6 h-6" style={{ color: "#1D9E75" }} />
+                <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center mb-4" style={{ background: "#DCFCE7" }}>
+                  <Check className="w-6 h-6" style={{ color: "#15803D" }} />
                 </div>
                 <div className="text-xl font-bold text-ink-50 mb-2">We'll be in touch</div>
                 <p className="text-sm text-ink-300 mb-6">Thanks — we'll reach out within one business day.</p>
-                <button onClick={() => setContactOpen(false)} className="text-sm font-semibold px-5 py-2.5 rounded-lg text-white" style={{ background: "var(--s0-accent)" }}>Close</button>
+                <button onClick={() => setContactOpen(false)} className="text-sm font-semibold px-5 py-2.5 rounded-lg text-white" style={GLOSS}>Close</button>
               </div>
             ) : (
               <>
@@ -278,10 +293,8 @@ export default function LandingPage() {
                   <input required type="email" placeholder="Work email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input" />
                   <input placeholder="Company" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="input" />
                   <textarea placeholder="What are your agents doing?" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={3} className="input" />
-                  {contactState === "error" && <p className="text-xs" style={{ color: "#C4377E" }}>Something went wrong. Please try again.</p>}
-                  <button type="submit" disabled={contactState === "sending"}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-                    style={{ background: "var(--s0-accent)", boxShadow: "var(--s0-btn-hover)" }}>
+                  {contactState === "error" && <p className="text-xs" style={{ color: "#B91C1C" }}>Something went wrong. Please try again.</p>}
+                  <button type="submit" disabled={contactState === "sending"} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-60" style={GLOSS}>
                     <Send className="w-3.5 h-3.5" />
                     {contactState === "sending" ? "Sending…" : "Request demo"}
                   </button>

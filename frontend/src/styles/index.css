@@ -10,7 +10,8 @@
 
 @layer base {
   html { font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif; }
-  body { background: var(--s0-page); color: var(--s0-text); -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
+  body { background: var(--s0-page); color: var(--s0-text); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: -0.011em; }
+  h1, h2, h3, h4 { letter-spacing: -0.022em; }
   ::selection { background: var(--s0-accent-subtle); color: var(--s0-accent-text); }
 
   ::-webkit-scrollbar       { width: 6px; height: 6px; }
@@ -49,10 +50,10 @@
   }
   .btn-primary {
     @apply btn text-white;
-    background: var(--s0-accent);
-    box-shadow: 0 1px 2px rgba(2,6,23,0.25);
+    background: linear-gradient(180deg, #3A3A40 0%, #161619 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.35);
   }
-  .btn-primary:hover { background: var(--s0-accent-hover); box-shadow: var(--s0-btn-hover); transform: translateY(-1px); }
+  .btn-primary:hover { background: linear-gradient(180deg, #45454C 0%, #1E1E22 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 18px rgba(0,0,0,0.22); transform: translateY(-1px); }
   .btn-primary:active { transform: translateY(0); }
 
   .btn-ghost {
@@ -170,30 +171,30 @@
    THEME TOKENS
    ════════════════════════════════════════════════════════════════════════ */
 
-/* Default — Clarity (light · soft purple · Figma-inspired) */
+/* Default — Crisp (white · black · glossy · Scalekit-inspired) */
 :root, [data-theme="clarity"], [data-theme="mercury-light"] {
   color-scheme: light;
-  --s0-page:          #F7F7FB;
+  --s0-page:          #FFFFFF;
   --s0-sidebar:       #FFFFFF;
   --s0-card:          #FFFFFF;
-  --s0-card-elevated: #F3F1FC;
+  --s0-card-elevated: #F4F4F5;
   --s0-input-bg:      #FFFFFF;
-  --s0-accent:        #6D5EF6;
-  --s0-accent-hover:  #5A4FD1;
-  --s0-accent-text:   #5A4FD1;
-  --s0-accent-subtle: #EEEBFE;
-  --s0-accent-ring:   rgba(109,94,246,0.26);
-  --s0-border:        #ECECF3;
-  --s0-border-card:   #E6E6EF;
+  --s0-accent:        #111114;
+  --s0-accent-hover:  #000000;
+  --s0-accent-text:   #111114;
+  --s0-accent-subtle: #F4F4F5;
+  --s0-accent-ring:   rgba(0,0,0,0.13);
+  --s0-border:        #ECECEE;
+  --s0-border-card:   #E4E4E7;
   --s0-surface:       #FFFFFF;
-  --s0-bg:            #F7F7FB;
-  --s0-text:          #1B1D28;
-  --s0-text-muted:    #71778A;
-  --s0-text-faint:    #A0A6B6;
-  --s0-muted-text:    #71778A;
-  --s0-shadow:        0 1px 2px rgba(30,30,60,0.04), 0 2px 8px rgba(30,30,60,0.04);
-  --s0-shadow-hover:  0 10px 30px rgba(80,70,180,0.12);
-  --s0-btn-hover:     0 8px 18px rgba(109,94,246,0.28);
+  --s0-bg:            #FFFFFF;
+  --s0-text:          #0A0A0A;
+  --s0-text-muted:    #52525B;
+  --s0-text-faint:    #A1A1AA;
+  --s0-muted-text:    #52525B;
+  --s0-shadow:        0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.05);
+  --s0-shadow-hover:  0 10px 34px rgba(0,0,0,0.11);
+  --s0-btn-hover:     0 6px 18px rgba(0,0,0,0.18);
 }
 
 /* Dark option — Mercury (now purple-accented to match Clarity) */
@@ -223,17 +224,17 @@
 }
 
 /* Light default — remap raw ink-* utility classes used directly in pages */
-:root .bg-ink-950 { background-color:#F7F7FB !important; }
+:root .bg-ink-950 { background-color:#FFFFFF !important; }
 :root .bg-ink-900 { background-color:#FFFFFF !important; }
 :root .bg-ink-800 { background-color:#FFFFFF !important; }
-:root .bg-ink-700 { background-color:#F3F1FC !important; }
-:root .bg-ink-600 { background-color:#E9E7F5 !important; }
-:root .text-ink-50, :root .text-ink-100 { color:#1B1D28 !important; }
-:root .text-ink-200 { color:#3A3F4C !important; }
-:root .text-ink-300 { color:#71778A !important; }
-:root .text-ink-400 { color:#A0A6B6 !important; }
-:root .border-ink-800, :root .border-ink-700, :root .border-ink-600 { border-color:#ECECF3 !important; }
-::selection { background:#EEEBFE; color:#4A3FCB; }
+:root .bg-ink-700 { background-color:#F4F4F5 !important; }
+:root .bg-ink-600 { background-color:#E9E9EC !important; }
+:root .text-ink-50, :root .text-ink-100 { color:#0A0A0A !important; }
+:root .text-ink-200 { color:#18181B !important; }
+:root .text-ink-300 { color:#52525B !important; }
+:root .text-ink-400 { color:#8E8E93 !important; }
+:root .border-ink-800, :root .border-ink-700, :root .border-ink-600 { border-color:#ECECEE !important; }
+::selection { background:#111114; color:#FFFFFF; }
 
 /* Dark option — restore native dark ink-* utilities */
 [data-theme="mercury"] .bg-ink-950 { background-color:#0B0E14 !important; }
