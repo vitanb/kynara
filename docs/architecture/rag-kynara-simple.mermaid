@@ -1,0 +1,21 @@
+```mermaid
+flowchart LR
+  C([Client<br/>user question]) --> GW[API Gateway<br/>authN · rate-limit]
+  GW --> ORCH[RAG Orchestrator<br/>+ in/out guardrails]
+  ORCH -- retrieve --> VDB[(Vector DB<br/>ACL-filtered)]
+  VDB -. context .-> ORCH
+  ORCH -- generate --> LLM[LLM]
+  LLM -. answer .-> ORCH
+
+  ORCH -- proposed DB action --> K{{Kynara PEP + PDP<br/>allow / deny / approve<br/>fail-closed}}
+  K -- "READ: allow" --> DB[(SQL Database)]
+  K -- "WRITE: require approval" --> APP[Human Approval]
+  APP -- approved --> DB
+  K -. log every decision .-> AUD[(Audit log<br/>hash-chained)]
+  K -. telemetry .-> OBS[Observability<br/>OTel · Prometheus]
+
+  classDef read stroke:#2E7D32,stroke-width:2px;
+  classDef write stroke:#E65100,stroke-width:2px;
+  class DB read;
+  class APP write;
+```
