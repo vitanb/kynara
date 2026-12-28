@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.audit.service import record_admin
 from app.auth.dependencies import Principal, get_principal
 from app.auth.passwords import hash_token
+from app.billing.quota import enforce_access_not_ended
 from app.core.ssrf import assert_safe_url
 from app.db.session import SessionLocal
 from app.models.agent import Agent
@@ -765,6 +766,7 @@ async def inbound_guardrail_event(
         raise HTTPException(404, "Integration not found or disabled")
 
     org_id = str(integration.organization_id)
+    await enforce_access_not_ended(session, org_id)
 
     # HMAC verification (F-14: always use constant-time comparison)
     sig = x_kynara_signature or x_arize_signature

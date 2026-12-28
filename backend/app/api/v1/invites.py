@@ -102,6 +102,7 @@ async def create_invite(
             )
         )
         if not existing_mem:
+            await enforce_seat_limit(session, principal.org_id)
             session.add(OrgMembership(
                 organization_id=principal.org_id,
                 user_id=existing_user.id,

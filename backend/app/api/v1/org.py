@@ -8,6 +8,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import Principal, get_principal, require_seat
+from app.db.purge import purge_organization
 from app.db.session import SessionLocal
 from app.models import ApiKey, Organization, OrgMembership, RefreshSession, User
 
@@ -242,6 +243,6 @@ async def delete_org(
             .values(revoked=True)
         )
 
-    await session.delete(org)
+    await purge_organization(session, org_id)
     await session.commit()
     return {"deleted": True}

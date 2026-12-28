@@ -301,6 +301,7 @@ async def stripe_webhook(
         if plan_name:
             sub.plan = plan_name
             sub.status = "active"
+            sub.access_ends_at = None  # a paying customer is no longer on a time-boxed pilot
             # Persist the Stripe customer ID so we can open the portal later
             if data.get("customer"):
                 sub.stripe_customer_id = data["customer"]

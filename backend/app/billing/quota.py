@@ -35,10 +35,23 @@ async def count_current_seats(session: AsyncSession, org_id: str) -> int:
     return int(result or 0)
 
 
-async def count_monthly_decisions(session: AsyncSession, org_id: str) -> int:
-    """Count decision usage records in the current UTC calendar month."""
+def is_hard_capped(sub: Subscription) -> bool:
+    """Free plans and time-boxed pilots are blocked at their limits; paid plans are metered."""
+    return sub.plan == "free" or sub.access_ends_at is not None
+
+
+def has_access_ended(sub: Subscription | None) -> bool:
+    return bool(
+        sub and sub.access_ends_at and sub.access_ends_at <= datetime.now(tz=timezone.utc)
+    )
+
+
+async def count_monthly_decisions(
+    session: AsyncSession, org_id: str, since: datetime | None = None
+) -> int:
+    """Count decision usage since ``since`` (default: start of the UTC calendar month)."""
     now = datetime.now(tz=timezone.utc)
-    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    month_start = since or now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     result = await session.scalar(
         select(func.coalesce(func.sum(UsageRecord.quantity), 0)).where(
             UsageRecord.organization_id == uuid.UUID(org_id),
@@ -57,8 +70,8 @@ async def enforce_seat_limit(session: AsyncSession, org_id: str) -> None:
     if not sub:
         return  # no subscription row → unlimited (edge case; shouldn't happen post-signup)
 
-    # Paid plans (non-free) are managed by Stripe seat counts — don't block here
-    if sub.plan != "free":
+    # Paid plans are managed by Stripe seat counts — don't block here
+    if not is_hard_capped(sub):
         return
 
     current = await count_current_seats(session, org_id)
@@ -66,7 +79,7 @@ async def enforce_seat_limit(session: AsyncSession, org_id: str) -> None:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail=(
-                f"Seat limit reached: your free plan includes {sub.seats_included} seat(s) "
+                f"Seat limit reached: your plan includes {sub.seats_included} seat(s) "
                 f"and you already have {current}. Upgrade to add more members."
             ),
         )
@@ -78,17 +91,33 @@ async def enforce_decision_quota(session: AsyncSession, org_id: str) -> None:
     if not sub:
         return
 
-    if sub.plan != "free":
+    if not is_hard_capped(sub):
         return  # paid plans are metered by Stripe — no hard block here
 
-    used = await count_monthly_decisions(session, org_id)
+    # A pilot's allowance covers the whole pilot, so it doesn't reset mid-way on the 1st.
+    is_pilot = sub.access_ends_at is not None
+    used = await count_monthly_decisions(
+        session, org_id, since=sub.current_period_start if is_pilot else None
+    )
     if used >= sub.decisions_included:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail=(
-                f"Monthly decision quota reached: your free plan includes "
-                f"{sub.decisions_included:,} decisions per month and you have used {used:,}. "
+                f"Decision quota reached: your plan includes {sub.decisions_included:,} decisions "
+                f"{'for the pilot' if is_pilot else 'per month'} and you have used {used:,}. "
                 "Upgrade to continue making policy decisions."
+            ),
+        )
+
+
+async def enforce_access_not_ended(session: AsyncSession, org_id: str) -> None:
+    """Raise 402 once the org's fixed access end date has passed."""
+    if has_access_ended(await get_subscription(session, org_id)):
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail=(
+                "Your access period has ended. Owners can still export the audit log "
+                "and delete the organization."
             ),
         )
 

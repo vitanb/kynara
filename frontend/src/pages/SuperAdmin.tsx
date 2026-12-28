@@ -19,6 +19,7 @@ interface AdminMember {
 interface AdminSubscription {
   plan: string; status: string; seats_included: number;
   decisions_included: number; current_period_end: string | null;
+  access_ends_at: string | null;
 }
 
 interface AdminOrg {
@@ -124,6 +125,8 @@ function OrgRow({ org, onRefresh }: { org: AdminOrg; onRefresh: () => void }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [planEdit, setPlanEdit] = useState(false);
   const [newPlan, setNewPlan] = useState(org.plan);
+  const [limitsEdit, setLimitsEdit] = useState(false);
+  const [limits, setLimits] = useState({ seats: "", decisions: "", ends: "" });
   const [saving, setSaving] = useState(false);
   const [roleEdits, setRoleEdits] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
@@ -186,6 +189,36 @@ function OrgRow({ org, onRefresh }: { org: AdminOrg; onRefresh: () => void }) {
     navigator.clipboard.writeText(inviteLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  function openLimits() {
+    const sub = org.subscription!;
+    setLimits({
+      seats: String(sub.seats_included),
+      decisions: String(sub.decisions_included),
+      ends: sub.access_ends_at ? sub.access_ends_at.slice(0, 10) : "",
+    });
+    setLimitsEdit(true);
+  }
+
+  async function saveLimits() {
+    const seats = Number(limits.seats), decisions = Number(limits.decisions);
+    if (!limits.seats || !limits.decisions || !Number.isInteger(seats) || !Number.isInteger(decisions) || seats < 1 || decisions < 0) {
+      setErr("Seats must be at least 1 and decisions 0 or more"); return;
+    }
+    const body: Record<string, unknown> = { seats_included: seats, decisions_included: decisions };
+    // Only send the end date when it changed, so an exact time set by API is preserved.
+    if (limits.ends !== (org.subscription?.access_ends_at?.slice(0, 10) ?? "")) {
+      body.access_ends_at = limits.ends ? `${limits.ends}T23:59:59Z` : null;
+    }
+    setSaving(true);
+    try {
+      await api.patch(`/api/v1/admin/orgs/${org.org_id}`, body);
+      onRefresh();
+      setLimitsEdit(false);
+    } catch (e: any) {
+      setErr(e.message || "Failed to update limits");
+    } finally { setSaving(false); }
   }
 
   async function savePlan() {
@@ -279,7 +312,11 @@ function OrgRow({ org, onRefresh }: { org: AdminOrg; onRefresh: () => void }) {
               <strong style={{ fontSize: 12, color: "var(--s0-muted-text)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Subscription</strong>
               <div style={{ marginTop: 6, display: "flex", gap: 24, flexWrap: "wrap" }}>
                 <span>Seats: <strong>{org.subscription.seats_included}</strong></span>
-                <span>Decisions/mo: <strong>{org.subscription.decisions_included.toLocaleString()}</strong></span>
+                <span>{org.subscription.access_ends_at ? "Decisions (pilot total)" : "Decisions/mo"}: <strong>{org.subscription.decisions_included.toLocaleString()}</strong></span>
+                {org.subscription.access_ends_at && (
+                  <span>Access ends: <strong>{org.subscription.access_ends_at.slice(0, 10)} (UTC)</strong></span>
+                )}
+                <button onClick={openLimits} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--s0-muted-text)", fontSize: 12, display: "flex", alignItems: "center", gap: 4 }}><Edit2 size={12} /> Edit limits</button>
                 {org.subscription.current_period_end && (
                   <span>Period ends: <strong>{fmtDate(org.subscription.current_period_end)}</strong></span>
                 )}
@@ -302,6 +339,15 @@ function OrgRow({ org, onRefresh }: { org: AdminOrg; onRefresh: () => void }) {
                   )}
                 </span>
               </div>
+              {limitsEdit && (
+                <div style={{ marginTop: 10, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                  <label>Seats <input type="number" min={1} value={limits.seats} onChange={e => setLimits({ ...limits, seats: e.target.value })} style={{ width: 80 }} /></label>
+                  <label>Decisions <input type="number" min={0} value={limits.decisions} onChange={e => setLimits({ ...limits, decisions: e.target.value })} style={{ width: 110 }} /></label>
+                  <label>Access ends, end of day UTC <input type="date" value={limits.ends} onChange={e => setLimits({ ...limits, ends: e.target.value })} /></label>
+                  <button onClick={saveLimits} disabled={saving} aria-label="Save limits" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--s0-accent-text)" }}><Check size={13} /></button>
+                  <button onClick={() => setLimitsEdit(false)} aria-label="Cancel" style={{ background: "none", border: "none", cursor: "pointer", color: "#ef4444" }}><X size={13} /></button>
+                </div>
+              )}
             </div>
           )}
 

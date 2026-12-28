@@ -34,6 +34,9 @@ class Subscription(Base, UUIDPkMixin, TimestampMixin):
     current_period_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     cancel_at_period_end: Mapped[bool] = mapped_column(default=False, nullable=False)
+    # Hard end of access, set for time-boxed pilots. NULL = no end date. While set, the
+    # seat and decision limits are hard caps on every plan (see app/billing/quota.py).
+    access_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # Stamped when a subscription first becomes past_due; cleared on successful payment.
     # enforce_active_subscription() uses this to apply a 7-day grace period before hard-blocking.
     past_due_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
