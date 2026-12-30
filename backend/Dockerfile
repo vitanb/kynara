@@ -10,7 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy source first so pip install -e . can see the package
 COPY . .
-RUN pip install --upgrade pip && pip install -e .
+# Install the pinned versions; pyproject.toml only sets minimums, so an unpinned
+# install can pick up a breaking release on any rebuild.
+RUN pip install --upgrade pip && pip install -r requirements.txt && pip install --no-deps -e .
 
 # Non-root runtime
 RUN useradd -m kynara && chown -R kynara /app
