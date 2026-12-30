@@ -5,11 +5,12 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.tokens import decode_access_token, hash_api_key
+from app.billing.quota import enforce_access_not_ended
 from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.models import ApiKey, OrgMembership, User
@@ -46,12 +47,23 @@ class Principal:
     is_superadmin: bool = False
 
 
+# What a signed-in owner can still do after the org's access end date: identify
+# themselves, export the audit log, and delete the organization.
+_ALLOWED_AFTER_ACCESS_ENDS = {
+    ("GET", "/api/v1/auth/me"),
+    ("GET", "/api/v1/auth/me/orgs"),
+    ("GET", "/api/v1/audit/export"),
+    ("DELETE", "/api/v1/org"),
+}
+
+
 async def _get_session():
     async with SessionLocal() as s:
         yield s
 
 
 async def get_principal(
+    request: Request,
     authorization: Annotated[str | None, Header()] = None,
     session: AsyncSession = Depends(_get_session),
 ) -> Principal:
@@ -82,6 +94,13 @@ async def get_principal(
                 "Invalid API key",
                 headers=www_auth,
             )
+        if row.expires_at and row.expires_at <= datetime.now(timezone.utc):
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED,
+                "API key expired",
+                headers=www_auth,
+            )
+        await enforce_access_not_ended(session, str(row.organization_id))
         try:
             row.last_used_at = datetime.now(timezone.utc)
             await session.commit()
@@ -117,6 +136,13 @@ async def get_principal(
     user = await session.get(User, claims.sub)
     if not user or not user.is_active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "User inactive")
+
+    wrapping_up = (
+        membership.seat_role == "owner"
+        and (request.method, request.url.path) in _ALLOWED_AFTER_ACCESS_ENDS
+    )
+    if not claims.is_superadmin and not wrapping_up:
+        await enforce_access_not_ended(session, str(claims.org))
 
     return Principal(
         user_id=claims.sub,

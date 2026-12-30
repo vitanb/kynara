@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr
+from pydantic import AwareDatetime, BaseModel, EmailStr, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,6 +17,7 @@ from app.auth.dependencies import Principal, require_superadmin
 from app.core.logging import get_logger
 
 logger = get_logger("kynara.admin")
+from app.db.purge import purge_organization
 from app.db.session import SessionLocal
 from app.models import (
     Agent, ApprovalRequest, OrgInvite, OrgMembership, Organization,
@@ -51,6 +52,7 @@ class AdminSubscriptionOut(BaseModel):
     seats_included: int
     decisions_included: int
     current_period_end: str | None
+    access_ends_at: str | None = None
 
 
 class AdminOrgOut(BaseModel):
@@ -120,6 +122,7 @@ async def list_all_orgs(
             seats_included=sub.seats_included,
             decisions_included=sub.decisions_included,
             current_period_end=sub.current_period_end.isoformat() if sub.current_period_end else None,
+            access_ends_at=sub.access_ends_at.isoformat() if sub.access_ends_at else None,
         ) if sub else None
 
         result.append(AdminOrgOut(
@@ -208,6 +211,10 @@ async def create_org(
 class UpdateOrgIn(BaseModel):
     name: str | None = None
     plan: str | None = None
+    seats_included: int | None = Field(default=None, ge=1, le=2_147_483_647)
+    decisions_included: int | None = Field(default=None, ge=0, le=2_147_483_647)
+    # Send null to remove the end date; leave it out to keep the current one.
+    access_ends_at: AwareDatetime | None = None
 
 
 @router.patch("/orgs/{org_id}")
@@ -228,15 +235,28 @@ async def update_org(
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
                                 f"plan must be one of: {', '.join(sorted(valid_plans))}")
         org.plan = body.plan
-        # Sync subscription plan too
+
+    limits = body.model_fields_set & {"seats_included", "decisions_included", "access_ends_at"}
+    if body.plan is not None or limits:
         sub = await session.scalar(
-            select(Subscription)
-            .where(Subscription.organization_id == org.id)
-            .order_by(Subscription.created_at.desc())
-            .limit(1)
+            select(Subscription).where(Subscription.organization_id == org.id)
         )
+        if not sub and limits:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Org has no subscription to update")
         if sub:
-            sub.plan = body.plan
+            if body.plan is not None:
+                sub.plan = body.plan
+            if body.seats_included is not None:
+                sub.seats_included = body.seats_included
+            if body.decisions_included is not None:
+                sub.decisions_included = body.decisions_included
+            if "access_ends_at" in limits:
+                if body.access_ends_at and sub.access_ends_at is None:
+                    # The pilot allowance is counted from here; extending keeps the start.
+                    sub.current_period_start = datetime.now(tz=timezone.utc)
+                if body.access_ends_at:
+                    sub.current_period_end = body.access_ends_at
+                sub.access_ends_at = body.access_ends_at
     await session.commit()
     return {"org_id": org_id, "name": org.name, "plan": org.plan}
 
@@ -252,7 +272,7 @@ async def delete_org(
     org = await session.get(Organization, uuid.UUID(org_id))
     if not org:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Org not found")
-    await session.delete(org)
+    await purge_organization(session, org.id)
     await session.commit()
 
 

@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.service import record_admin
 from app.auth.dependencies import Principal, get_principal, require_seat
+from app.billing.quota import enforce_decision_quota
 from app.db.session import SessionLocal
 from app.models.mcp_server import McpServer, McpTool
 from app.policy.service import decide
@@ -376,6 +377,9 @@ async def allowed_tools(
     srv = await _get_owned_server(session, principal.org_id, server_id)
     if not subject_id:
         raise HTTPException(400, "subject_id is required")
+    # Discovery evaluates policy too, so it stops with the quota. It isn't metered:
+    # recording usage here would change what paid orgs are billed.
+    await enforce_decision_quota(session, principal.org_id)
     tools = (await session.scalars(
         select(McpTool).where(McpTool.server_id == srv.id, McpTool.is_enabled.is_(True))
     )).all()

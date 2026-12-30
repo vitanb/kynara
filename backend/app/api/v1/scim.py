@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.service import record_admin
 from app.auth.passwords import hash_token
+from app.billing.quota import get_subscription, has_access_ended
 from app.db.session import SessionLocal
 from app.models import OrgMembership, User
 from app.models.sso import ScimSync, ScimToken
@@ -43,6 +44,8 @@ async def _scim_session(authorization: str | None = Header(None)) -> tuple[str, 
             await sess.close()
             raise _scim_err(401, "Invalid SCIM token")
         org_id = str(row.organization_id)
+        if has_access_ended(await get_subscription(sess, org_id)):
+            raise _scim_err(403, "This organization's access period has ended")
         await sess.execute(
             text("SELECT set_config('app.org_id', :v, true)").bindparams(v=org_id),
         )
