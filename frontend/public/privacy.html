@@ -331,7 +331,7 @@
     <header class="page-header">
       <div class="badge">Legal</div>
       <h1>Privacy Policy</h1>
-      <p class="meta">Effective date: May 12, 2026 &nbsp;·&nbsp; Applies to kynaraai.com and all Kynara services</p>
+      <p class="meta">Effective date: December 30, 2026 &nbsp;·&nbsp; Applies to kynaraai.com and all Kynara services</p>
     </header>
 
     <!-- Intro -->
@@ -347,7 +347,7 @@
         <li><a href="#mcp-connector">MCP connector data</a></li>
         <li><a href="#how-we-use-data">How we use your data</a></li>
         <li><a href="#storage-security">Storage &amp; security</a></li>
-        <li><a href="#oauth-tokens">OAuth tokens</a></li>
+        <li><a href="#oauth-tokens">Sign-in and integration tokens</a></li>
         <li><a href="#third-party-sharing">Third-party sharing</a></li>
         <li><a href="#data-retention">Data retention</a></li>
         <li><a href="#your-rights">Your rights</a></li>
@@ -364,13 +364,16 @@
       <p>We collect the minimum data needed to run the service. Here's what that looks like in practice:</p>
 
       <h3>Account data</h3>
-      <p>When you sign up, we collect your name, email address, and a hashed password (or your OAuth provider identity if you use single sign-on). For organization accounts, we also store the organization name and any team member email addresses you invite.</p>
+      <p>When you sign up, we collect your name, email address, and a hashed password (or your identity from your organization's single sign-on provider). For organization accounts, we also store the organization name and any team member email addresses you invite.</p>
 
       <h3>Usage data</h3>
-      <p>We log actions taken inside the platform — role assignments, policy changes, approval decisions, and agent activity — to power the audit log feature. These records form the core of the product.</p>
+      <p>We log actions taken inside the platform — role assignments, policy changes, approval decisions, and agent activity — to power the audit log feature. Permission checks include whatever action, resource and context details your agents send us, plus the IP address the request came from. These records form the core of the product.</p>
 
       <h3>Technical data</h3>
-      <p>Standard server logs include IP addresses, browser type, and timestamps. These are used for debugging and security monitoring and are not linked to your profile for advertising purposes.</p>
+      <p>Standard server logs include IP addresses, browser type, and timestamps. These are used for debugging and security monitoring and are not linked to your profile for advertising purposes. We do not send IP addresses to a location-lookup service.</p>
+
+      <h3>Messages you send us</h3>
+      <p>If you use a contact form, apply to a program, or subscribe to updates, we keep the details you give us so we can respond.</p>
 
       <h3>Billing data</h3>
       <p>Payment details (card number, billing address) are handled entirely by our payment processor, Stripe. We store only a non-sensitive token reference and your plan tier — we never see or store raw card data.</p>
@@ -445,9 +448,11 @@
         <li>Send transactional emails — account verification, password reset, approval notifications, and billing receipts.</li>
         <li>Respond to support requests and diagnose bugs.</li>
         <li>Monitor for security threats and prevent abuse.</li>
-        <li>Improve the product through aggregate, anonymized usage analytics (e.g., which features are most used). These analytics cannot be traced back to individuals.</li>
+        <li>Improve the product using feedback you choose to send us.</li>
         <li>Comply with legal obligations when required.</li>
       </ul>
+
+      <p>We do not use the data you or your agents put into Kynara — including prompts, outputs, permission checks, logs and usage records — for product analytics or product improvement, even in anonymized or aggregated form. We do count usage where needed to run the service, such as applying plan limits and billing.</p>
 
       <p>We do not use your data for behavioral advertising, and we do not sell your data to third parties.</p>
     </section>
@@ -456,14 +461,15 @@
     <section class="section" id="storage-security">
       <h2><span class="section-num">4</span> Storage &amp; security</h2>
 
-      <p>Kynara's infrastructure is hosted on Railway, with primary data stored in PostgreSQL databases in the United States. All data is encrypted at rest using AES-256 and in transit using TLS 1.2 or higher.</p>
+      <p>Kynara's infrastructure is hosted on Railway, with primary data stored in PostgreSQL databases in the United States. Connections to Kynara are encrypted in transit using TLS.</p>
 
       <p>We apply the following security practices:</p>
 
       <ul>
-        <li>Passwords are hashed using bcrypt before storage — we cannot recover your plaintext password.</li>
-        <li>Database access is restricted to application servers through private networking; no public database endpoints are exposed.</li>
-        <li>Secrets and credentials are managed via environment variables and are not committed to source control.</li>
+        <li>Passwords are hashed using Argon2id before storage — we cannot recover your plaintext password.</li>
+        <li>API keys are stored only as hashes and shown once, when created.</li>
+        <li>Each organization's data is kept separate from other organizations' by access checks in the application.</li>
+        <li>Audit log entries are hash-chained so that changes to past entries can be detected.</li>
         <li>Access to production systems is limited to authorized personnel on a need-to-know basis.</li>
       </ul>
 
@@ -472,20 +478,15 @@
 
     <!-- 5. OAuth tokens -->
     <section class="section" id="oauth-tokens">
-      <h2><span class="section-num">5</span> OAuth tokens</h2>
+      <h2><span class="section-num">5</span> Sign-in and integration tokens</h2>
 
-      <p>If you sign in using an external OAuth provider (such as Google or GitHub), or if you connect third-party services to Kynara, we receive and store OAuth access tokens and refresh tokens. Here's how we handle them:</p>
+      <p>If your organization uses single sign-on, we receive your name and email address from its identity provider to sign you in. If you connect a service such as Slack, Microsoft Teams, PagerDuty, Okta, GitHub or GitLab, we store the token or webhook address you give us. Here's how we handle them:</p>
 
       <ul>
-        <li>Tokens are stored encrypted in the database — they are never stored in plaintext.</li>
-        <li>Tokens are only used to perform actions explicitly authorized by you (e.g., reading your profile to create an account).</li>
-        <li>We request only the minimum OAuth scopes needed for the requested functionality.</li>
-        <li>When you disconnect an integration or delete your account, associated OAuth tokens are revoked and deleted.</li>
+        <li>We encrypt integration tokens before storing them.</li>
+        <li>We use them only to provide the integration you set up.</li>
+        <li>Removing an integration deletes the token we hold. To cancel the token itself, also revoke it in the other service.</li>
       </ul>
-
-      <div class="callout callout-accent">
-        You can revoke Kynara's access at any time from your OAuth provider's connected-apps settings (e.g., Google Account &gt; Security &gt; Third-party access). Revoking access there will also cause Kynara to de-authorize the connection.
-      </div>
     </section>
 
     <!-- 6. Third-party sharing -->
@@ -514,17 +515,21 @@
             <td>Billing contact info, payment method details</td>
           </tr>
           <tr>
-            <td>Resend / SendGrid</td>
+            <td>Cloudflare</td>
+            <td>DNS and network protection</td>
+            <td>Network traffic data, such as IP addresses and request details</td>
+          </tr>
+          <tr>
+            <td>Resend</td>
             <td>Transactional email</td>
             <td>Recipient email address, email content</td>
           </tr>
-          <tr>
-            <td>Sentry (optional)</td>
-            <td>Error monitoring</td>
-            <td>Stack traces, anonymized request context</td>
-          </tr>
         </tbody>
       </table>
+
+      <p>If you turn on an integration, such as Slack, Microsoft Teams, PagerDuty, a Git provider or your own webhooks, we send it the data needed for that integration. You choose these services, and their own terms apply.</p>
+
+      <p>Our web pages load fonts from Google Fonts, so Google receives your IP address and browser details when you visit.</p>
 
       <p>We may also disclose data if required by law, court order, or government authority, or when necessary to protect the rights, property, or safety of Kynara, our users, or the public.</p>
 
@@ -547,11 +552,11 @@
         <tbody>
           <tr>
             <td>Account information</td>
-            <td>Until account deletion, then 30 days before permanent removal</td>
+            <td>Until you ask us to delete your account; we do so within 30 days</td>
           </tr>
           <tr>
             <td>Audit logs</td>
-            <td>90 days on free plans; 1 year on paid plans; configurable for enterprise</td>
+            <td>Until the organization is deleted, unless we agree a shorter period in writing</td>
           </tr>
           <tr>
             <td>Approval records</td>
@@ -559,7 +564,7 @@
           </tr>
           <tr>
             <td>Server / access logs</td>
-            <td>30 days, then automatically purged</td>
+            <td>Up to 30 days</td>
           </tr>
           <tr>
             <td>Billing records</td>
@@ -572,7 +577,9 @@
         </tbody>
       </table>
 
-      <p>When you delete your account, we begin a 30-day deactivation window during which the account can be restored if the deletion was accidental. After that window, all personal data associated with your account is permanently deleted, with the exception of billing records required for legal compliance.</p>
+      <p>An organization owner can delete the organization at any time. <strong>This takes effect immediately and cannot be undone.</strong> It permanently removes the organization's agents, policies, approvals, audit log and integrations from our live database. Copies remain in backups until those are overwritten.</p>
+
+      <p>Deleting an organization does not delete the individual user accounts that belonged to it, because a person can belong to more than one. To delete a user account, email <a href="mailto:privacy@kynaraai.com">privacy@kynaraai.com</a>. We keep billing records where the law requires it.</p>
     </section>
 
     <!-- 8. Your rights -->

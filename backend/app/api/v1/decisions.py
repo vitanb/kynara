@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import Principal, get_principal, require_scope
 from app.billing.quota import enforce_decision_quota, record_decision
-from app.core.geoip import resolve_country
 from app.db.session import SessionLocal
 from app.integrations.notify import notify_approval_created
 from app.policy.service import decide
@@ -80,14 +79,12 @@ async def check(
     await enforce_decision_quota(session, principal.org_id)
 
     client_ip = request.client.host if request.client else None
-    # Resolve country from IP — cached in Redis, never blocks on failure.
-    # Callers may override by passing ip_country in context explicitly.
-    ip_country = body.context.get("ip_country") or await resolve_country(client_ip)
+    # ip_country is only ever what the caller supplies: we don't send IP addresses to a
+    # lookup service, and this address is the calling server's, not the end user's.
     ctx = {
         **body.context,
         "time": datetime.now(tz=timezone.utc).isoformat(),
         "ip": client_ip,
-        "ip_country": ip_country,
         "request_id": request.headers.get("x-request-id"),
     }
     d = await decide(

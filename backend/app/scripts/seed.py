@@ -1,5 +1,6 @@
 """Seed a demo org with users, roles, agents, tools, and sample policies.
 
+Local development only: the demo password is public. Never run on deploy.
 Run: ``python -m app.scripts.seed``
 """
 from __future__ import annotations
@@ -10,6 +11,7 @@ import uuid
 from sqlalchemy import select
 
 from app.auth.passwords import hash_password
+from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.models import (
     Agent, AgentAssignment, OrgMembership, Organization, Policy, PolicyBinding,
@@ -18,6 +20,8 @@ from app.models import (
 
 
 async def main() -> None:
+    if get_settings().env == "prod":
+        raise SystemExit("Refusing to seed demo accounts in production: their password is public.")
     async with SessionLocal() as s:
         # --- Org
         org = await s.scalar(select(Organization).where(Organization.slug == "acme"))

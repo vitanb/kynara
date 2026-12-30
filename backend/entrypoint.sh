@@ -17,10 +17,6 @@ echo "[entrypoint] Running database migrations..."
 alembic upgrade head
 echo "[entrypoint] Migrations complete."
 
-# ── Seed demo data (idempotent — skips if already present) ───────────────────
-echo "[entrypoint] Seeding demo data..."
-python -m app.scripts.seed
-
 # ── Start server ──────────────────────────────────────────────────────────────
 echo "[entrypoint] Starting uvicorn..."
 exec uvicorn app.main:app --host "::" --port "${PORT:-8000}" --workers 2

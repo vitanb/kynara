@@ -1,5 +1,9 @@
 import re
+from functools import lru_cache
+from pathlib import Path
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi import APIRouter
 from sqlalchemy import text
 
@@ -8,8 +12,15 @@ from app.db.session import SessionLocal
 
 router = APIRouter(tags=["health"])
 
-# Update this whenever a new migration is added.
-_EXPECTED_MIGRATION_HEAD = "20260505_0012"
+
+@lru_cache
+def _expected_migration_head() -> str | None:
+    """Latest migration shipped with this build, read from the migration scripts."""
+    cfg = Config()
+    cfg.set_main_option(
+        "script_location", str(Path(__file__).resolve().parents[2] / "db" / "migrations")
+    )
+    return ScriptDirectory.from_config(cfg).get_current_head()
 
 
 def _masked_url(url: str) -> str:
@@ -37,13 +48,13 @@ async def ready():
         async with SessionLocal() as s:
             row = await s.execute(text("SELECT version_num FROM alembic_version"))
             versions = [r[0] for r in row]
-        head_ok = any(_EXPECTED_MIGRATION_HEAD in v for v in versions)
+        head_ok = _expected_migration_head() in versions
         if not head_ok:
             return {
                 "status": "not_ready",
                 "reason": "migrations_behind",
                 "current": versions,
-                "expected_head": _EXPECTED_MIGRATION_HEAD,
+                "expected_head": _expected_migration_head(),
             }
         return {"status": "ready", "migration_head": versions}
     except Exception as e:
@@ -67,7 +78,7 @@ async def debug_db():
                 rows = await s.execute(text("SELECT version_num FROM alembic_version"))
                 versions = [r[0] for r in rows]
                 result["alembic_versions"] = versions
-                result["migration_head_ok"] = any(_EXPECTED_MIGRATION_HEAD in v for v in versions)
+                result["migration_head_ok"] = _expected_migration_head() in versions
             except Exception as e:
                 result["alembic_versions"] = f"ERROR: {e}"
 
