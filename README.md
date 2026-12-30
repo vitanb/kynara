@@ -35,7 +35,7 @@ docker compose exec backend python -m app.scripts.seed
 
 # 3. Open the UI
 open http://localhost:5173
-# Default login: admin@acme.com / demo-password-123!
+# Demo login (local only): admin@demo.kynara.dev / kynara-demo
 
 # 4a. Install the Python runtime SDK in your agent
 pip install -e sdk/

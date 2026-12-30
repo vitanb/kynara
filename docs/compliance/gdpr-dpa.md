@@ -1,157 +1,157 @@
 # Data Processing Addendum (GDPR / UK GDPR)
 
-**Between**: Kynara, Inc. ("Processor", "Kynara", "we", "us")
-**And**: the Customer identified in the Order Form ("Controller", "Customer", "you")
-**Effective**: the later of the Order Form effective date or this DPA's execution date.
+> **DRAFT — not for signature.** Have a qualified lawyer review this before it is sent to a customer. Every item marked **[CONFIRM]** must be checked and the marker removed. Remove this notice from the signed version.
 
-This Data Processing Addendum ("DPA") supplements the Master Subscription Agreement ("MSA") between the parties. It reflects the parties' agreement on the Processing of Personal Data by Kynara on behalf of Customer and forms part of the MSA. If there is any conflict between this DPA and the MSA, this DPA governs with respect to the Processing of Personal Data.
+**Between**: **[CONFIRM: full legal name and address of the entity that operates Kynara]** ("Processor", "Kynara", "we", "us")
+**And**: the Customer identified in the Agreement ("Controller", "Customer", "you")
+**Effective**: the later of the Agreement's effective date or the date both parties sign this DPA.
+
+This Data Processing Addendum ("DPA") supplements the written agreement under which Kynara provides its service to Customer, including any pilot terms or design-partner letter (the "Agreement"). If this DPA and the Agreement conflict about the Processing of Personal Data, this DPA governs.
 
 ## 1. Definitions
 
-Terms used but not defined herein have the meanings given in Regulation (EU) 2016/679 ("GDPR") and, where applicable, the UK GDPR and the UK Data Protection Act 2018. "Standard Contractual Clauses" or "SCCs" means the clauses annexed to Commission Implementing Decision (EU) 2021/914 of 4 June 2021 (the EU SCCs) and the UK International Data Transfer Addendum ("UK IDTA") issued by the UK Information Commissioner.
+Terms not defined here have the meanings given in Regulation (EU) 2016/679 ("GDPR") and, where applicable, the UK GDPR and the UK Data Protection Act 2018. "Standard Contractual Clauses" or "SCCs" means the clauses annexed to Commission Implementing Decision (EU) 2021/914 of 4 June 2021. "UK Addendum" means the International Data Transfer Addendum to the SCCs issued by the UK Information Commissioner (version B1.0).
 
-## 2. Subject matter and duration of Processing
+"Customer Data" means everything Customer, its users or its agents submit to the service, and the records the service creates from it, including prompts, outputs, decision requests, approvals, audit events, logs, telemetry and usage records.
 
-Kynara will Process Personal Data to provide the Kynara service — a policy evaluation, authorization, and audit logging platform for AI agents — for the term of the Order Form and for such additional period as required by applicable law.
+## 2. Subject matter and duration
 
-## 3. Nature and purpose of Processing
+Kynara Processes Personal Data to provide its service, a policy evaluation, approval and audit logging platform for AI agents, for the term of the Agreement and until the data is deleted under section 14.
 
-Kynara Processes Personal Data as instructed by Customer in order to:
+## 3. Nature and purpose
 
-- Authenticate Customer's end users (human operators of AI agents);
-- Evaluate authorization decisions when agents act on behalf of end users or Customer;
-- Write tamper-evident audit logs of decisions;
-- Operate billing, support, and service monitoring.
+Kynara Processes Personal Data on Customer's instructions in order to:
+
+- Authenticate Customer's users and agents;
+- Evaluate authorization decisions and route approvals;
+- Write audit logs of decisions and administrative actions;
+- Apply usage limits, bill where applicable, and secure and support the service.
 
 ## 4. Categories of data subjects
 
-- Customer's employees, contractors, and agents that log in to or are referenced in the Kynara service.
-- End users of Customer's AI agents, to the extent Customer submits their data in DecisionRequests.
+- Customer's employees and contractors who use the service.
+- Other people whose data Customer or its agents choose to submit in decision requests.
 
 ## 5. Categories of Personal Data
 
-- Identity data: name, email, user ID, IP address, device identifier.
-- Authentication data: password hash (Argon2id), MFA state, SSO attributes.
-- Usage data: API requests, decision records, audit events, approval flow metadata.
-- Any additional Personal Data that Customer submits in `resource.attrs` or `context` of DecisionRequests. Customer is responsible for ensuring such submissions have a lawful basis.
+- Identity data: name, email address, user ID, IP address, browser details.
+- Authentication data: password hash (Argon2id), single sign-on identifiers.
+- Usage data: decision records, audit events, approval records.
+- Any other Personal Data Customer submits in the `resource` or `context` of a decision request.
 
-Kynara does not Process special categories of Personal Data (Article 9 GDPR) or data relating to criminal convictions (Article 10) by design. If Customer submits such data, Customer represents it has obtained any required additional consents.
+The service does not need special categories of Personal Data (Article 9 GDPR) or data about criminal convictions (Article 10). Customer will not submit them unless the parties agree in writing first.
 
-## 6. Controller and Processor obligations
+If the Agreement limits Customer to synthetic data, Customer will not submit real Personal Data other than the account details of its own users.
 
-### 6.1 Customer's role
-Customer is the Controller. Customer will: (a) only submit Personal Data that it is lawfully permitted to; (b) determine the purposes and means of Processing; (c) respond to data subject rights requests, using Kynara's self-service export and deletion tools.
+## 6. Obligations
 
-### 6.2 Kynara's role
-Kynara is the Processor. Kynara will Process Personal Data only (a) on documented instructions from Customer, including the MSA, this DPA, and Customer's use of the service; and (b) as required by applicable law, in which case Kynara will inform Customer unless prohibited.
+### 6.1 Customer
+Customer is the Controller. It will submit only Personal Data it may lawfully submit, decide the purposes of Processing, and respond to data subjects with the assistance described in section 10.
 
-### 6.3 Confidentiality
-Kynara ensures that persons authorized to Process the Personal Data are subject to confidentiality obligations by contract or statutory duty.
+### 6.2 Kynara
+Kynara is the Processor and will Process Personal Data only on Customer's documented instructions, which are the Agreement, this DPA and Customer's use of the service, or where the law requires it. In that case Kynara will tell Customer first unless prohibited. Kynara will tell Customer if it believes an instruction breaches data protection law.
 
-## 7. Security of Processing (Article 32)
+### 6.3 No secondary use
+Kynara will not use Customer Data, including in anonymized or aggregated form, to train, fine-tune or evaluate machine learning models, for product analytics or product improvement, or for any purpose other than running, securing, supporting and, where applicable, billing the service. Kynara will not sell Customer Data. Kynara may use feedback that Customer chooses to give it.
 
-Kynara implements appropriate technical and organizational measures ("TOMs"), including:
+### 6.4 Confidentiality
+Everyone Kynara authorizes to Process Personal Data is bound by a duty of confidentiality.
+
+## 7. Security (Article 32)
+
+Kynara maintains these measures:
 
 | Domain | Control |
 |---|---|
-| Encryption | TLS 1.3 in transit; AES-256-GCM at rest; per-tenant data keys via KMS |
-| Access control | SSO + MFA for all personnel; RBAC; least privilege; JIT elevation |
-| Tenant isolation | Postgres Row-Level Security (`app.org_id` session GUC); separate data keys |
-| Integrity | Hash-chained audit log with SHA-256 chaining and `verify_chain()` endpoint |
-| Availability | Multi-AZ; daily backups to cross-region object storage; RPO 15 min / RTO 4 hr |
-| Resilience | Quarterly disaster recovery drills |
-| Testing | Annual third-party pen test; continuous SAST/DAST/SCA |
-| Secure SDLC | Mandatory peer review; threat models; signed commits; signed containers |
-| Vulnerability management | Weekly scans; SLAs: Critical 7d, High 14d, Medium 30d |
-| Personnel | Background checks; annual training; NDAs |
+| Transport | TLS for connections to the service |
+| Passwords | Argon2id hashing |
+| API keys | Stored as hashes, shown once at creation, with optional expiry and revocation |
+| Integration secrets | Encrypted by the application before storage **[CONFIRM: `ENCRYPTION_KEY` is set, and `KYNARA_KMS_BACKEND` is a real KMS rather than the default `local` backend, in production]** |
+| Access control | Role-based access within each organization |
+| Tenant separation | Each organization's data is separated by application-level access checks |
+| Audit integrity | Append-only, SHA-256 hash-chained audit log with a verification endpoint. Entries can be removed only by deleting the whole organization |
+| Personnel access | Production access limited to those who need it **[CONFIRM: list who has access, and that MFA is on for Railway, GitHub, Cloudflare, Stripe and Resend]** |
+| Backups | **[CONFIRM: backup frequency, location and 30-day retention in Railway]** |
 
-Full TOM details are maintained in the Trust Center at `trust.kynara.example.com`.
+Kynara may change these measures if the overall level of protection does not fall.
+
+Kynara does not currently hold a SOC 2 report or an ISO/IEC 27001 certificate. **[CONFIRM]**
 
 ## 8. Sub-processors
 
-### 8.1 General authorization
-Customer grants Kynara a general authorization to engage Sub-processors listed at `trust.kynara.example.com/subprocessors` (the "Sub-processor Page").
+### 8.1 Authorization
+Customer gives general authorization for the Sub-processors in section 8.4.
 
-### 8.2 Notification of changes
-Kynara will post new Sub-processors on the Sub-processor Page at least 30 days before onboarding. Customer may subscribe to change notifications. Within 30 days of notice, Customer may object in writing for reasonable, documented data-protection reasons; the parties will then work in good faith to address the objection, failing which Customer may terminate the affected portion of the service.
+### 8.2 Changes
+Kynara will email Customer at least 30 days before adding or replacing a Sub-processor. Customer may object in writing on reasonable data protection grounds within that time. If the parties cannot resolve the objection, Customer may end the affected service.
 
-### 8.3 Sub-processor obligations
-Kynara imposes on each Sub-processor written data-protection terms substantially similar to those in this DPA, including Article 28(3) obligations.
+### 8.3 Obligations
+Kynara has a written contract with each Sub-processor with data protection terms that meet Article 28(4) GDPR, and remains responsible for their performance. **[CONFIRM: accept or sign each provider's DPA]**
 
 ### 8.4 Current Sub-processors
 
-| Sub-processor | Purpose | Region | Safeguard |
+| Sub-processor | Purpose | Data | Location |
 |---|---|---|---|
-| Amazon Web Services, Inc. | Hosting, compute, storage | US, EU, UK | AWS DPA; SCCs as needed |
-| Stripe, Inc. | Billing, payment processing | US, EU | Stripe DPA; SCCs |
-| Okta, Inc. | Identity provider (optional) | US | Okta DPA; SCCs |
-| Datadog, Inc. | Observability, monitoring | US, EU | Datadog DPA; SCCs |
+| Railway | Application, database and cache hosting | All Customer Data | United States **[CONFIRM region]** |
+| Cloudflare | DNS and network protection | Network traffic data, such as IP addresses | **[CONFIRM]** |
+| Resend | Transactional email | Recipient email address and message content, including approval details | **[CONFIRM]** |
+| Stripe | Payment processing, paid plans only | Billing contact and payment details | **[CONFIRM]** |
 
-## 9. International data transfers
+Services that Customer chooses to connect, such as Slack, Microsoft Teams, PagerDuty, Okta, GitHub, GitLab or its own webhooks, act for Customer and are not Kynara's Sub-processors.
 
-### 9.1 EU → third country transfers
-Where Kynara transfers Personal Data out of the EEA to a country not benefitting from a European Commission adequacy decision, the EU SCCs are hereby incorporated into this DPA. Module Two (Controller to Processor) applies where Customer is a controller; Module Three (Processor to Processor) applies where Customer is itself a processor.
+## 9. International transfers
 
-### 9.2 UK transfers
-For Personal Data subject to the UK GDPR, the UK IDTA (version B1.0) is hereby incorporated by reference.
+Customer Data is hosted in the United States.
 
-### 9.3 Transfer Impact Assessment (TIA)
-Kynara has conducted a TIA for the transfers contemplated under this DPA. A summary is available on request to the DPO.
+### 9.1 EEA
+Where Kynara receives Personal Data subject to the GDPR in a country without an adequacy decision, the SCCs apply and form part of this DPA. Module Two applies where Customer is a controller and Module Three where it is a processor. **[CONFIRM: lawyer to complete the SCC annexes, optional clauses and governing law]**
 
-## 10. Data subject rights (Articles 15–22)
+### 9.2 United Kingdom
+For Personal Data subject to the UK GDPR, the UK Addendum also applies. **[CONFIRM: lawyer to complete the tables]**
 
-Kynara provides, as part of the service:
+### 9.3 Other countries
+**[CONFIRM: for customers elsewhere, such as the United Arab Emirates, lawyer to add any terms local law requires]**
 
-- A self-service data export API returning a machine-readable archive of a given user's records;
-- A self-service deletion API triggering soft-delete plus 30-day cryptoshred;
-- A tool to rectify Personal Data records on Customer's instruction;
-- Automated decision review: audit log entries for every `allow`/`deny`/`require_approval` decision, satisfying Article 22(3) information rights.
+## 10. Data subject rights
 
-Kynara will assist Customer in responding to data subject rights requests within 5 business days.
+Organization owners can export the audit log as CSV and delete the organization themselves. For anything else, including access to, correction of or deletion of an individual user account, Kynara will act on Customer's request within 10 business days. Kynara will pass on any request it receives directly from a data subject and will not answer it without Customer's instruction, unless the law requires it to.
 
-## 11. Personal Data Breach (Articles 33 & 34)
+## 11. Personal Data Breach
 
-Kynara will notify Customer without undue delay and in any event within 72 hours of becoming aware of a Personal Data Breach affecting Customer data. The notification will include, to the extent known: nature of the breach, categories and approximate number of data subjects and records concerned, likely consequences, and measures taken or proposed. Customer is responsible for regulator and data subject notification.
+Kynara will notify Customer without undue delay, and within 72 hours at most, after becoming aware of a Personal Data Breach affecting Customer's Personal Data. The notice will describe what is known about the nature of the breach, the people and records affected, the likely consequences and the steps taken. Kynara will send further details as they become available.
 
-## 12. Data Protection Impact Assessment (Article 35) and prior consultation (Article 36)
+## 12. Assistance
 
-Kynara will provide reasonable assistance to Customer in connection with DPIAs and prior consultations with supervisory authorities, taking into account the nature of Processing and information available to Kynara.
+Taking into account the nature of the Processing and the information it has, Kynara will give reasonable help with Customer's data protection impact assessments, consultations with regulators and security obligations.
 
-## 13. Audit rights (Article 28(3)(h))
+## 13. Information and audits
 
-Kynara makes available to Customer, on request and under NDA:
+Kynara will give Customer the information reasonably needed to show compliance with Article 28 GDPR, including answers to a written security questionnaire. If that is not enough, or a regulator requires it, Customer or an independent auditor bound by confidentiality may carry out an audit, on at least 30 days' notice and no more than once every 12 months unless there has been a Personal Data Breach or a regulator requires it.
 
-- The latest SOC 2 Type II report;
-- The latest ISO/IEC 27001 certificate and Statement of Applicability;
-- The latest third-party penetration test executive summary;
-- The Sub-processor list and TIAs.
+## 14. Return and deletion
 
-No more than once every 12 months (and not unless regulator-required or following a Personal Data Breach), Customer or a mutually agreed third-party auditor may conduct an on-site audit of Kynara's facilities subject to reasonable advance notice and confidentiality.
+Customer can export its audit log at any time before deletion. When the Agreement ends, Kynara will delete Customer Data, including the audit log, from its live systems within 30 days, or sooner if Customer asks or deletes the organization itself. Kynara will also delete the accounts of Customer's users who do not belong to another organization, unless Customer asks it not to. Copies in backups are overwritten within a further 30 days **[CONFIRM]**. Kynara will confirm deletion in writing on request.
 
-## 14. Return or deletion of Personal Data
-
-Upon termination or expiry of the MSA, Kynara will, at Customer's choice, return or delete all Personal Data within 30 days, except where retention is required by applicable law. Audit log entries may be retained for up to seven years in encrypted form to satisfy integrity and regulatory commitments; such data is cryptoshredded at the end of the retention period.
+Kynara may keep data only where the law requires it, and only for as long as required.
 
 ## 15. Liability
 
-Each party's liability arising out of or in connection with this DPA is subject to the limitations of liability set out in the MSA.
+Each party's liability under this DPA is subject to the limits in the Agreement. **[CONFIRM: the pilot terms or design-partner letter must contain a liability clause]**
 
-## 16. Governing law and jurisdiction
+## 16. Governing law
 
-This DPA is governed by the law, and subject to the jurisdiction, set out in the MSA, except where mandatory EU/UK law prescribes otherwise for the SCCs/IDTA.
+This DPA follows the governing law and jurisdiction in the Agreement, except where the SCCs, the UK Addendum or mandatory law require otherwise.
 
 ---
 
-**Signature page**
-
-By signing below, the parties agree to be bound by this DPA.
+**Signatures**
 
 Customer:
 Name: _______________________
 Title: _______________________
 Date: _______________________
 
-Kynara, Inc.:
+**[CONFIRM: legal entity name]**:
 Name: _______________________
 Title: _______________________
 Date: _______________________

@@ -953,9 +953,8 @@ condition:    {}    // catch-all for any salary read not matched above</code></p
               <td>string (IP address)</td>
               <td><code>"203.0.113.42"</code></td>
               <td>
-                Logged in the audit event for forensic traceability. Kynara's server-side
-                GeoIP lookup also derives <code>ip_country</code> from this value automatically
-                if you don't supply it explicitly.
+                Set by Kynara to the address the request came from and logged in the audit event.
+                Kynara does not derive <code>ip_country</code> from it.
               </td>
             </tr>
             <tr>
@@ -964,9 +963,9 @@ condition:    {}    // catch-all for any salary read not matched above</code></p
               <td><code>"US"</code></td>
               <td>
                 Used in <code>in</code> / <code>eq</code> conditions for geographic access control.
-                You can pass this explicitly (e.g. from your own GeoIP lookup) or omit it and let
-                the server derive it from <code>ip</code>. Referenced in policies as
-                <code>ctx.context.ip_country</code>.
+                You must supply it (e.g. from your own GeoIP lookup). If it is missing, a condition
+                such as <code>in ["US"]</code> is <code>false</code>, so prefer allowlists over
+                blocklists. Referenced in policies as <code>ctx.context.ip_country</code>.
               </td>
             </tr>
             <tr>
